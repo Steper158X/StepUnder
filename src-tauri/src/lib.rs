@@ -271,7 +271,7 @@ pub fn run() {
             downloads::download_cancel,
             downloads::download_set_concurrency,
             downloads::download_delete,
-            downloads::download_exists,
+            downloads::download_missing,
             downloads::download_disk_space,
             downloads::default_download_dir,
             downloads::allow_asset_dir,

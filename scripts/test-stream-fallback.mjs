@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { test } from "node:test";
 import ts from "typescript";
 import md5 from "js-md5";
 
@@ -44,9 +45,12 @@ for (const engine of ["web", "android"]) {
 assert.deepEqual(planStream({ suffix: "DSF" }, "mpv", preferred, "track.dsf"), { useLocal: true, primary: preferred });
 assert.deepEqual(planStream({ suffix: "DSF" }, "mpv", preferred, null), { useLocal: false, primary: preferred });
 
-function setupImports({ native, local, offline, streamSettings }) {
-  let audio, nativeQueue, receiveNative;
+function setupImports({ native, mpv, local, offline, streamSettings }) {
+  let audio, nativeQueue, receiveNative, receiveMpvState, receiveMpvEnd;
+  let loadMpv = () => Promise.resolve();
   const urls = [];
+  const mpvLoads = [];
+  const mpvSeeks = [];
   let reports = 0;
   class FakeAudio extends EventTarget {
     constructor() { super(); audio = this; }
@@ -60,6 +64,7 @@ function setupImports({ native, local, offline, streamSettings }) {
     playCalls = 0;
     play() { this.playCalls++; return this.playResult ?? Promise.resolve(); }
     pause() { this.dispatchEvent(new Event("pause")); }
+    removeAttribute() {}
     fail(code) { this.error = { code }; this.dispatchEvent(new Event("error")); }
     metadata() { this.readyState = 1; this.duration = 180; this.dispatchEvent(new Event("loadedmetadata")); }
   }
@@ -77,31 +82,50 @@ function setupImports({ native, local, offline, streamSettings }) {
     "./stream-policy": policy,
     "solid-js": { createContext: () => ({}), createEffect: () => {}, createMemo: (fn) => fn,
       createSignal: (value) => [() => value, (next) => { value = next; }],
-      onMount: (fn) => { if (native) fn(); }, onCleanup: () => {}, on: () => {} },
+      onMount: (fn) => { if (native || mpv) fn(); }, onCleanup: () => {}, on: () => {} },
     "solid-js/store": { createStore: (state) => [state, (key, value) => {
       if (typeof key === "object") Object.assign(state, key);
       else state[key] = typeof value === "function" ? value(state[key]) : value;
     }] },
-    "~/lib/platform": { isTauri: !!local || native },
+    "~/lib/platform": { isTauri: !!local || native || mpv },
     "~/state/servers": { useServers: () => ({ activeId: () => "a", client: () => client }) },
     "~/state/settings": { maxBitRate: () => streamSettings.maxBitRate, streamFormat: () => streamSettings.format,
-      preferLocal: () => true, audioPlayer: () => "web", scrobble: () => true, discordPresence: () => false },
-    "~/state/downloads": { localPath: () => local, forgetDownloads: () => assert.fail("a media error must not remove a download") },
+      preferLocal: () => true, audioPlayer: () => mpv ? "mpv" : "web", mpvAudioDevice: () => undefined,
+      scrobble: () => true, discordPresence: () => false },
+    "~/state/downloads": {
+      localPath: (_, id) => typeof local === "function" ? local(id) : local,
+      downloadKey: (server, id) => `${server}:${id}`,
+      forgetDownloads: () => assert.fail("a media error must not remove a download"),
+    },
+    "~/components/toaster": { toast: () => {} },
+    "~/lib/audio-output": { claimAudioSessions: () => {} },
     "@tauri-apps/api/core": { convertFileSrc: (path) => `asset:///${path}` },
     "~/lib/android-player": {
       hasNativePlayer: () => native, nativeLoad: (queue) => { nativeQueue = queue; },
       onNativePlayerEvent: (fn) => { receiveNative = fn; }, nativeSnapshot: () => receiveNative({ type: "recovery" }),
     },
     "~/lib/android-media": { onAndroidMediaAction: () => {} },
-    "~/lib/mpv": { onMpvState: async () => {}, onMpvEnd: async () => {} },
+    "~/lib/mpv": {
+      onMpvState: async (fn) => { receiveMpvState = fn; },
+      onMpvEnd: async (fn) => { receiveMpvEnd = fn; },
+      mpvLoad: (url, options) => { mpvLoads.push({ url, ...options }); return loadMpv(); },
+      mpvPause: async () => {},
+      mpvSeek: async (position) => { mpvSeeks.push(position); },
+    },
     "~/lib/storage": { readSetting: async (_, fallback) => fallback },
     "~/i18n": { t: (message) => message },
   };
-  return { imports, urls, get audio() { return audio; }, get reports() { return reports; }, get nativeQueue() { return nativeQueue; } };
+  return {
+    imports, urls, mpvLoads, mpvSeeks,
+    mpvState: (patch) => receiveMpvState({ playing: true, loading: false, position: 0, duration: 180, ...patch }),
+    mpvEnd: (error) => receiveMpvEnd({ eof: !error, error }),
+    set loadMpv(fn) { loadMpv = fn; },
+    get audio() { return audio; }, get reports() { return reports; }, get nativeQueue() { return nativeQueue; },
+  };
 }
 
-async function player({ native = false, local = null, offline = false, streamSettings = preferred } = {}) {
-  const setup = setupImports({ native, local, offline, streamSettings });
+async function player({ native = false, mpv = false, local = null, offline = false, streamSettings = preferred } = {}) {
+  const setup = setupImports({ native, mpv, local, offline, streamSettings });
   const { PlayerProvider } = await load("../src/player/store.tsx", setup.imports);
   const startTimer = globalThis.setInterval;
   const addEvent = globalThis.addEventListener;
@@ -216,3 +240,154 @@ assert.equal(nativeDsd.nativeQueue.items[0].url, compatibleUrl);
 assert.equal(nativeDsd.nativeQueue.items[0].fallbackUrl, undefined);
 assert.equal(nativeDsd.nativeQueue.items[0].compatibilityUrl, undefined);
 console.log("Stream plans, web source retries, and native queue URLs passed");
+
+const queue = ["stream-a", "1", "stream-b", "2", "stream-c"].map((id) => ({ ...song, id }));
+const localPath = (id) => /^[12]$/.test(id) ? `/${id}.wav` : null;
+const loadSummary = ({ mpvLoads }) => mpvLoads.map(({ url, position, autoplay }) => [url, position, autoplay]);
+
+await test("MPV retries a local error once at the paused position without reporting the track again", async () => {
+  const p = await player({ mpv: true, local: localPath });
+  p.controls.playSong(song);
+  p.mpvState({ position: 95 });
+  p.controls.pause();
+  p.mpvState({ playing: false, position: 95 });
+  p.mpvEnd("local decode error");
+  assert.deepEqual(loadSummary(p), [["/1.wav", 0, true], [normalUrl, 95, false]]);
+  assert.equal(p.controls.state.index, 0);
+  assert.equal(p.controls.state.error, null);
+  p.mpvState({ playing: false, position: 96 });
+  assert.equal(p.reports, 2, "one now-playing report and one completed scrobble across both sources");
+  p.mpvEnd("stream decode error");
+  assert.equal(p.mpvLoads.length, 2);
+  assert.equal(p.controls.state.error, "player.mpvError");
+  assert.equal(p.controls.state.loading, false);
+});
+
+await test("MPV offline error stops loading and keeps the selected download and queue", async () => {
+  const p = await player({ mpv: true, offline: true, local: localPath });
+  p.controls.playNow(queue, 1);
+  p.mpvEnd("local file error");
+  assert.deepEqual(loadSummary(p), [["/1.wav", 0, true]]);
+  assert.deepEqual(p.controls.state.queue, queue);
+  assert.equal(p.controls.state.index, 1);
+  assert.equal(p.controls.state.error, "player.mpvError");
+  assert.equal(p.controls.state.playing, false);
+  assert.equal(p.controls.state.loading, false);
+  p.controls.play();
+  assert.equal(p.mpvLoads.at(-1).url, "/1.wav", "the download stays selectable");
+});
+
+await test("MPV command rejection retries local playback and ignores an older rejection", async () => {
+  const p = await player({ mpv: true, local: localPath });
+  let rejectFirst;
+  p.loadMpv = () => new Promise((_, reject) => { rejectFirst = reject; });
+  p.controls.playNow(queue, 1);
+  p.controls.pause();
+  p.controls.seek(12);
+  p.loadMpv = () => Promise.resolve();
+  rejectFirst(new Error("command rejected"));
+  await new Promise(setImmediate);
+  assert.deepEqual(loadSummary(p), [["/1.wav", 0, true], [normalUrl, 12, false]]);
+
+  let rejectOld;
+  p.loadMpv = () => new Promise((_, reject) => { rejectOld = reject; });
+  p.controls.playNow(queue, 1);
+  p.loadMpv = () => Promise.resolve();
+  p.controls.playNow(queue, 3);
+  rejectOld(new Error("stale rejection"));
+  await new Promise(setImmediate);
+  assert.equal(p.mpvLoads.length, 4);
+  assert.equal(p.mpvLoads.at(-1).url, "/2.wav");
+  assert.equal(p.controls.state.error, null);
+});
+
+await test("MPV ignores a command rejection after an event has already retried that load", async () => {
+  const p = await player({ mpv: true, local: localPath });
+  let rejectLocal;
+  p.loadMpv = () => new Promise((_, reject) => { rejectLocal = reject; });
+  p.controls.playSong(song);
+  p.loadMpv = () => Promise.resolve();
+  p.mpvEnd("local error");
+  rejectLocal(new Error("old command rejected"));
+  await new Promise(setImmediate);
+  assert.deepEqual(loadSummary(p), [["/1.wav", 0, true], [normalUrl, 0, true]]);
+  assert.equal(p.controls.state.error, null);
+});
+
+await test("desktop offline manual queue navigation skips gaps, wraps, and restarts", async () => {
+  const p = await player({ mpv: true, offline: true, local: localPath });
+  p.controls.playNow(queue, 1);
+  p.mpvState({ position: 10 });
+  p.controls.previous();
+  assert.deepEqual(p.mpvSeeks, [0]);
+  assert.equal(p.controls.state.index, 1);
+  p.controls.previous();
+  assert.equal(p.controls.state.index, 3);
+  p.controls.previous();
+  assert.equal(p.controls.state.index, 1);
+  p.controls.next();
+  assert.equal(p.controls.state.index, 3);
+  p.controls.next();
+  assert.equal(p.controls.state.index, 1);
+  assert.deepEqual(p.controls.state.queue, queue);
+});
+
+await test("desktop web audio uses local-only navigation offline and keeps stream candidates online", async () => {
+  const offline = await player({ offline: true, local: localPath });
+  offline.controls.playNow(queue, 1);
+  offline.audio.dispatchEvent(new Event("ended"));
+  assert.equal(offline.controls.state.index, 3);
+  assert.deepEqual(offline.urls, ["asset:////1.wav", "asset:////2.wav"]);
+  offline.controls.previous();
+  assert.equal(offline.controls.state.index, 1);
+
+  const online = await player({ local: localPath });
+  online.controls.playNow(queue, 1);
+  online.controls.next();
+  assert.equal(online.controls.state.index, 2);
+  assert.equal(new URL(online.urls.at(-1)).searchParams.get("id"), "stream-b");
+});
+
+await test("desktop offline EOF skips gaps, stops without repeat, and honors repeat all and one", async () => {
+  const p = await player({ mpv: true, offline: true, local: localPath });
+  p.controls.playNow(queue, 1);
+  p.mpvState();
+  p.mpvEnd();
+  assert.equal(p.controls.state.index, 3);
+  p.mpvState();
+  p.mpvEnd();
+  assert.equal(p.controls.state.index, 3);
+  assert.equal(p.controls.state.error, null);
+  assert.equal(p.controls.state.playing, false);
+  assert.equal(p.controls.state.loading, false);
+  assert.equal(p.mpvLoads.length, 2);
+
+  p.controls.cycleRepeat();
+  p.controls.playSong(queue[3], queue);
+  p.mpvEnd();
+  assert.equal(p.controls.state.index, 1);
+  p.controls.cycleRepeat();
+  p.mpvEnd();
+  assert.equal(p.controls.state.index, 1);
+  assert.deepEqual(loadSummary(p), [["/1.wav", 0, true], ["/2.wav", 0, true], ["/2.wav", 0, true], ["/1.wav", 0, true], ["/1.wav", 0, true]]);
+});
+
+await test("desktop offline navigation without indexed candidates preserves selection and stops at EOF", async () => {
+  let indexed = true;
+  const p = await player({ mpv: true, offline: true, local: (id) => indexed ? localPath(id) : null });
+  p.controls.playNow(queue, 1);
+  p.mpvState({ loading: true });
+  indexed = false;
+  p.controls.next();
+  p.controls.previous();
+  assert.equal(p.controls.state.index, 1);
+  assert.equal(p.controls.state.error, null);
+  assert.equal(p.controls.state.playing, true);
+  p.controls.cycleRepeat();
+  p.mpvEnd();
+  assert.equal(p.controls.state.index, 1);
+  assert.equal(p.controls.state.error, null);
+  assert.equal(p.controls.state.playing, false);
+  assert.equal(p.controls.state.loading, false);
+  assert.equal(p.mpvLoads.length, 1);
+});

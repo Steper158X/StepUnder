@@ -313,8 +313,8 @@ export async function removeAllDownloads(): Promise<void> {
   await removeDownloads(Object.keys(entries));
 }
 
-/** Drops index entries whose file is gone, without touching the disk. */
-export function forgetDownloads(keys: string[]): void {
+/** Drops index entries without touching the disk. */
+function forgetDownloads(keys: string[]): void {
   setEntries(
     produce((draft) => {
       for (const key of keys) delete draft[key];
@@ -417,10 +417,10 @@ export async function initDownloads(): Promise<void> {
   const saved = ((await store?.get<DownloadEntry[]>("entries")) ?? []).filter(
     (entry) => entry && typeof entry.path === "string" && entry.song,
   );
-  const exists = await invoke<boolean[]>("download_exists", {
+  const missing = await invoke<boolean[]>("download_missing", {
     paths: saved.map((entry) => entry.path),
-  }).catch(() => saved.map(() => true));
-  const kept = saved.filter((_, index) => exists[index]);
+  }).catch(() => []);
+  const kept = saved.filter((_, index) => missing[index] !== true);
   setEntries(
     reconcile(Object.fromEntries(kept.map((entry) => [entry.key, entry]))),
   );

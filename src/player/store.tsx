@@ -26,7 +26,7 @@ import {
   streamFormat,
 } from "~/state/settings";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { downloadKey, forgetDownloads, localPath } from "~/state/downloads";
+import { localPath } from "~/state/downloads";
 import { applyAudioOutput, claimAudioSessions } from "~/lib/audio-output";
 import {
   mpvEnsure,
@@ -243,7 +243,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   // mpv renames its mixer entry for every file it loads, even when playback
   // never pauses between tracks, so each load needs its own claim.
   let mpvClaimPending = false;
-  let mpvLocalSongId: string | null = null;
+  let mpvSource: (PlaybackSource & { autoplay: boolean }) | null = null;
   let webSource: (PlaybackSource & { autoplay: boolean }) | null = null;
   let webPlayAttempt = 0;
 
@@ -333,7 +333,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   }
 
   function applyMpvSnapshot(snapshot: MpvSnapshot) {
-    if (!usingMpv()) return;
+    if (!usingMpv() || !mpvSource) return;
     // mpv renames its mixer entry after each track title; take it back.
     const audible = snapshot.playing && !snapshot.loading;
     if (audible && (mpvClaimPending || !(state.playing && !state.loading))) {
@@ -350,31 +350,42 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     syncMediaSessionPosition(snapshot.position, snapshot.duration);
   }
 
-  /**
-   * The downloaded copy failed to load (moved or deleted outside the app):
-   * forget it and stream the track instead. Returns false when not local.
-   */
-  function fallBackToStream(): boolean {
-    const songId = mpvLocalSongId;
-    const serverId = servers.activeId();
-    if (!songId || !serverId || current()?.id !== songId) return false;
-    mpvLocalSongId = null;
-    forgetDownloads([downloadKey(serverId, songId)]);
-    loadAndPlay(state.index, { autoplay: true, position: state.position });
-    return true;
+  function loadMpvSource(source: PlaybackSource, position: number, autoplay: boolean) {
+    const attempt = { ...source, autoplay };
+    mpvSource = attempt;
+    mpvLoaded = false;
+    mpvClaimPending = true;
+    void mpvLoad(source.url, {
+      position,
+      autoplay,
+      volume: state.volume,
+      muted: state.muted,
+      audioDevice: mpvAudioDevice(),
+    }).then(() => {
+      if (usingMpv() && mpvSource === attempt) mpvLoaded = true;
+    }, (error) => {
+      if (usingMpv() && mpvSource === attempt) handleMpvError(String(error));
+    });
+  }
+
+  function handleMpvError(error: string) {
+    if (!mpvSource) return;
+    const { fallbackUrl, autoplay } = mpvSource;
+    if (fallbackUrl && servers.client()) {
+      setState({ error: null, loading: true });
+      loadMpvSource({ url: fallbackUrl }, state.position, autoplay);
+      return;
+    }
+    mpvSource = null;
+    mpvLoaded = false;
+    setState({ playing: false, loading: false, error: t("player.mpvError") });
+    toast(t("player.mpvError"), error, "error");
   }
 
   function handleMpvEnd(payload: { eof: boolean; error?: string | null }) {
-    if (!usingMpv()) return;
+    if (!usingMpv() || !mpvSource) return;
     if (payload.error) {
-      if (fallBackToStream()) return;
-      mpvLoaded = false;
-      setState({
-        playing: false,
-        loading: false,
-        error: t("player.mpvError"),
-      });
-      toast(t("player.mpvError"), payload.error, "error");
+      handleMpvError(payload.error);
       return;
     }
     if (!payload.eof) {
@@ -383,6 +394,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       // loaded or pause/mute/seek would be skipped for the new track.
       return;
     }
+    mpvSource = null;
     mpvLoaded = false;
     advance(true);
   }
@@ -404,10 +416,10 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     const localUrl = local && (plan.useLocal || !client)
       ? (engine === "web" ? convertFileSrc(local) : local)
       : undefined;
-    const primary = !localUrl || engine !== "mpv" ? client?.streamUrl(track.id, plan.primary) : undefined;
+    const primary = client?.streamUrl(track.id, plan.primary);
     return {
       url: localUrl ?? primary ?? "",
-      fallbackUrl: localUrl && engine !== "mpv" ? primary : undefined,
+      fallbackUrl: localUrl ? primary : undefined,
       compatibilityUrl: plan.compatibility && client ? client.streamUrl(track.id, plan.compatibility) : undefined,
     };
   }
@@ -541,7 +553,6 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       duration: track.duration ?? 0,
     });
 
-    mpvLocalSongId = usingMpv() && local ? track.id : null;
     updateMediaSession(track);
     reportNowPlaying(track);
 
@@ -556,27 +567,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
 
     if (usingMpv()) {
       clearWebSource();
-      mpvClaimPending = true;
-      void mpvLoad(playbackSource(track, local, "mpv").url, {
-        position: resumeAt,
-        autoplay: options.autoplay !== false,
-        volume: state.volume,
-        muted: state.muted,
-        audioDevice: mpvAudioDevice(),
-      })
-        .then(() => {
-          mpvLoaded = true;
-        })
-        .catch((error) => {
-          console.warn("MPV playback failed", error);
-          mpvLoaded = false;
-          setState({
-            playing: false,
-            loading: false,
-            error: t("player.mpvError"),
-          });
-          toast(t("player.mpvError"), String(error), "error");
-        });
+      loadMpvSource(playbackSource(track, local, "mpv"), resumeAt, options.autoplay !== false);
       return;
     }
 
@@ -813,16 +804,18 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       return;
     }
     if (usingMpv()) {
-      if (!mpvLoaded) {
+      const source = mpvSource;
+      if (!source) {
         loadAndPlay(state.index, {
           autoplay: true,
           position: state.position,
         });
         return;
       }
-      void mpvPause(false).catch(() =>
-        setState({ playing: false, loading: false }),
-      );
+      source.autoplay = true;
+      void mpvPause(false).catch(() => {
+        if (usingMpv() && mpvSource === source) setState({ playing: false, loading: false });
+      });
       return;
     }
     if (!webSource) {
@@ -841,6 +834,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       return;
     }
     if (usingMpv()) {
+      if (mpvSource) mpvSource.autoplay = false;
       void mpvPause(true).catch(() => undefined);
       return;
     }
@@ -860,25 +854,32 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     else play();
   }
 
-  function advance(auto: boolean) {
-    const queue = state.queue;
-    if (!queue.length) return;
-
-    if (auto && state.repeat === "one") {
-      loadAndPlay(state.index, { autoplay: true });
-      return;
-    }
-
-    let nextIndex = state.index + 1;
-    if (nextIndex >= queue.length) {
-      if (auto && state.repeat !== "all") {
-        pause();
-        setState({ playing: false });
-        return;
+  function navigationIndex(step: -1 | 0 | 1, wrap: boolean): number | null {
+    const { queue, index } = state;
+    const localOnly = isTauri && !nativeEngine && !servers.client();
+    let candidate = index;
+    for (let checked = 0; checked < (step === 0 ? 1 : queue.length); checked++) {
+      candidate += step;
+      if (candidate < 0 || candidate >= queue.length) {
+        if (!wrap) break;
+        candidate = step < 0 ? queue.length - 1 : 0;
       }
-      nextIndex = 0;
+      const track = queue[candidate];
+      if (track && (!localOnly || localFile(track))) return candidate;
     }
-    loadAndPlay(nextIndex, { autoplay: auto || state.playing });
+    return null;
+  }
+
+  function advance(auto: boolean) {
+    if (!state.queue.length) return;
+    const repeatCurrent = auto && state.repeat === "one";
+    const index = navigationIndex(repeatCurrent ? 0 : 1, !auto || state.repeat === "all");
+    if (index !== null) {
+      loadAndPlay(index, { autoplay: auto || state.playing });
+    } else if (auto) {
+      pause();
+      setState({ playing: false, loading: false });
+    }
   }
 
   function next() {
@@ -892,10 +893,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       seek(0);
       return;
     }
-    if (!state.queue.length) return;
-    let nextIndex = state.index - 1;
-    if (nextIndex < 0) nextIndex = state.queue.length - 1;
-    loadAndPlay(nextIndex, { autoplay: state.playing });
+    const index = navigationIndex(-1, true);
+    if (index !== null) loadAndPlay(index, { autoplay: state.playing });
   }
 
   function seek(seconds: number) {
@@ -947,6 +946,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       // ignore
     }
     if (usingMpv()) void mpvStop().catch(() => undefined);
+    mpvSource = null;
     mpvLoaded = false;
     if (nativeEngine) nativeStop();
     nativeLoaded = false;
@@ -1246,6 +1246,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
           if (previous[0] === "mpv") {
             void mpvStop().catch(() => undefined);
           }
+          mpvSource = null;
           mpvLoaded = false;
         } else {
           clearWebSource();
@@ -1350,6 +1351,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
         if (previous === undefined || id === previous) return;
         clearWebSource();
         if (usingMpv()) void mpvStop().catch(() => undefined);
+        mpvSource = null;
         mpvLoaded = false;
         if (nativeEngine) nativeStop();
         nativeLoaded = false;
@@ -1477,6 +1479,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       // A disposed player must not keep sounding with no UI attached to it.
       clearWebSource();
       if (usingMpv()) void mpvStop().catch(() => undefined);
+      mpvSource = null;
       for (const off of unlisteners) off();
       clearInterval(interval);
       clearInterval(discordHeartbeat);

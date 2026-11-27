@@ -310,8 +310,38 @@ pub fn download_delete(root: String, paths: Vec<String>) -> Result<(), String> {
 }
 
 #[tauri::command]
-pub fn download_exists(paths: Vec<String>) -> Vec<bool> {
-    paths.iter().map(|path| Path::new(path).is_file()).collect()
+pub fn download_missing(paths: Vec<String>) -> Vec<bool> {
+    paths
+        .iter()
+        .map(|path| is_confirmed_missing(Path::new(path)))
+        .collect()
+}
+
+fn is_confirmed_missing(path: &Path) -> bool {
+    // An unavailable parent can make a disconnected drive look like a missing file.
+    matches!(path.symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
+        && path.parent().is_some_and(Path::is_dir)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_marks_absent_files_in_available_folders_as_missing() {
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let paths = [
+            source.join("downloads.rs"),
+            source.join("missing-test-download.flac"),
+            source.join("missing-test-folder/download.flac"),
+            source.join("downloads.rs/download.flac"),
+        ];
+        let paths = paths
+            .into_iter()
+            .map(|path| path.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(download_missing(paths), [false, true, false, false]);
+    }
 }
 
 #[tauri::command]
