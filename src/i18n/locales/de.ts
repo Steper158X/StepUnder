@@ -315,7 +315,6 @@ export const de: PartialMessages = {
   "settings.accent.red": "Rot",
   "settings.accent.pink": "Pink",
   "settings.font.system": "Systemstandard",
-  "settings.font.sarabun": "Sarabun (Google)",
   "settings.playerLayout": "Player-Layout",
   "settings.playerLayoutHint": "Player-Leiste unten anheften oder schweben lassen.",
   "settings.playerLayout.docked": "Angedockt",

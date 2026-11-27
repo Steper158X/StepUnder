@@ -5,7 +5,39 @@ import { isMobile, isNarrow, isTauri, isWindows } from "~/lib/platform";
 
 export type Theme = "dark" | "light" | "system";
 export type StreamFormat = "raw" | "mp3" | "aac" | "opus" | "flac";
-export type Font = "system" | "sarabun";
+export const FONTS = {
+  system: {
+    family: null,
+    stylesheet: null,
+    stack: `"Segoe UI", "Leelawadee UI", "Noto Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif`,
+  },
+  sarabun: {
+    family: "Sarabun",
+    stylesheet: "family=Sarabun:wght@400;500;600;700",
+    stack: `"Sarabun", "Noto Sans Thai", "Segoe UI", ui-sans-serif, system-ui, sans-serif`,
+  },
+  inter: {
+    family: "Inter",
+    stylesheet: "family=Inter:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700",
+    stack: `"Inter", "Noto Sans Thai", "Leelawadee UI", "Segoe UI", ui-sans-serif, system-ui, sans-serif`,
+  },
+  prompt: {
+    family: "Prompt",
+    stylesheet: "family=Prompt:wght@400;500;600;700",
+    stack: `"Prompt", "Noto Sans Thai", "Segoe UI", ui-sans-serif, system-ui, sans-serif`,
+  },
+} as const;
+
+export type Font = keyof typeof FONTS;
+
+export function isFont(value: unknown): value is Font {
+  return (
+    typeof value === "string" && Object.prototype.hasOwnProperty.call(FONTS, value)
+  );
+}
+
+export const FONT_IDS = Object.keys(FONTS).filter(isFont);
+
 export type Accent =
   | "purple"
   | "blue"
@@ -206,28 +238,16 @@ export {
   coverCacheMaxDays,
 };
 
-const FONT_STACKS: Record<Font, string> = {
-  system: `"Segoe UI", "Leelawadee UI", "Noto Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif`,
-  sarabun: `"Sarabun", "Noto Sans Thai", "Segoe UI", ui-sans-serif, system-ui, sans-serif`,
-};
-
-const SARABUN_STYLESHEET =
-  "https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap";
-
-/** Load the Google-hosted face only when it is actually selected. */
-function ensureFontLoaded(value: Font): void {
-  if (value !== "sarabun") return;
-  if (document.querySelector('link[data-font="sarabun"]')) return;
-  const link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = SARABUN_STYLESHEET;
-  link.dataset.font = "sarabun";
-  document.head.appendChild(link);
-}
-
 function applyFont(value: Font) {
-  ensureFontLoaded(value);
-  document.documentElement.style.setProperty("--font-app", FONT_STACKS[value]);
+  const { stack, stylesheet } = FONTS[value];
+  if (stylesheet && !document.head.querySelector(`link[data-font="${value}"]`)) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = `https://fonts.googleapis.com/css2?${stylesheet}&display=swap`;
+    link.dataset.font = value;
+    document.head.appendChild(link);
+  }
+  document.documentElement.style.setProperty("--font-app", stack);
   document.documentElement.dataset.font = value;
 }
 
@@ -360,7 +380,7 @@ export async function initSettings(): Promise<void> {
     readSetting<boolean>("scrobble", true),
     readSetting<number>("maxBitRate", 0),
     readSetting<StreamFormat>("streamFormat", "raw"),
-    readSetting<Font>("font", "system"),
+    readSetting<unknown>("font", "system"),
     readSetting<Accent>("accent", "purple"),
     readSetting<AudioPlayer>("audioPlayer", "web"),
     readSetting<string>("audioDeviceId", DEFAULT_AUDIO_DEVICE),
@@ -395,7 +415,7 @@ export async function initSettings(): Promise<void> {
 
   const nextTheme: Theme =
     savedTheme === "light" || savedTheme === "system" ? savedTheme : "dark";
-  const nextFont: Font = savedFont === "sarabun" ? "sarabun" : "system";
+  const nextFont = isFont(savedFont) ? savedFont : "system";
   const nextAccent: Accent = Object.prototype.hasOwnProperty.call(
     ACCENT_HUES,
     savedAccent,

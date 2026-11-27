@@ -312,7 +312,6 @@ export const zh: PartialMessages = {
   "settings.accent.red": "红色",
   "settings.accent.pink": "粉色",
   "settings.font.system": "系统默认",
-  "settings.font.sarabun": "Sarabun (Google)",
   "settings.playerLayout": "播放器布局",
   "settings.playerLayoutHint": "将播放栏固定在底部或悬浮显示。",
   "settings.playerLayout.docked": "固定",

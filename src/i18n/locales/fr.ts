@@ -315,7 +315,6 @@ export const fr: PartialMessages = {
   "settings.accent.red": "Rouge",
   "settings.accent.pink": "Rose",
   "settings.font.system": "Par défaut du système",
-  "settings.font.sarabun": "Sarabun (Google)",
   "settings.playerLayout": "Disposition du lecteur",
   "settings.playerLayoutHint": "Ancrez la barre du lecteur en bas ou laissez-la flotter.",
   "settings.playerLayout.docked": "Ancrée",

@@ -15,6 +15,8 @@ import {
   DEFAULT_GLASS_BRIGHTNESS,
   DEFAULT_GLASS_BRIGHTNESS_LIGHT,
   DEFAULT_WINDOW_OPACITY,
+  FONT_IDS,
+  FONTS,
   MAX_GLASS_BLUR,
   accent,
   albumPaging,
@@ -24,6 +26,7 @@ import {
   glassBlur,
   glassBrightness,
   glassBrightnessLight,
+  isFont,
   playerLayout,
   setAccent,
   setAlbumPaging,
@@ -43,7 +46,6 @@ import {
   type Accent,
   type AlbumPaging,
   type CoverShape,
-  type Font,
   type PlayerLayout,
   type Theme,
   type UiStyle,
@@ -101,11 +103,6 @@ const coverShapeOptions: Array<{ value: CoverShape; key: MessageKey }> = [
 const albumPagingOptions: Array<{ value: AlbumPaging; key: MessageKey }> = [
   { value: "pages", key: "settings.albumPaging.pages" },
   { value: "scroll", key: "settings.albumPaging.scroll" },
-];
-
-const fontOptions: Array<{ value: Font; key: MessageKey }> = [
-  { value: "system", key: "settings.font.system" },
-  { value: "sarabun", key: "settings.font.sarabun" },
 ];
 
 const windowEffectOptions: Array<{ value: WindowEffect; key: MessageKey }> = [
@@ -316,11 +313,13 @@ export default function AppearanceSettingsPage() {
           <Select
             aria-label={t("settings.font")}
             value={font()}
-            options={fontOptions.map((option) => ({
-              value: option.value,
-              label: t(option.key),
+            options={FONT_IDS.map((value) => ({
+              value,
+              label: FONTS[value].family ?? t("settings.font.system"),
             }))}
-            onChange={(value) => setFont(value as Font)}
+            onChange={(value) => {
+              if (isFont(value)) setFont(value);
+            }}
           />
         </div>
       </Row>

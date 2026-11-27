@@ -315,7 +315,6 @@ export const pt: PartialMessages = {
   "settings.accent.red": "Vermelho",
   "settings.accent.pink": "Rosa",
   "settings.font.system": "Padrão do sistema",
-  "settings.font.sarabun": "Sarabun (Google)",
   "settings.playerLayout": "Layout do player",
   "settings.playerLayoutHint": "Fixe a barra do player na parte inferior ou deixe-a flutuante.",
   "settings.playerLayout.docked": "Fixa",
