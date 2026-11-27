@@ -14,6 +14,7 @@ import { Logo } from "~/components/logo";
 
 const DownloadsPage = lazy(() => import("~/routes/downloads"));
 const offlineRoute = /^(\/downloads|\/library|\/settings(?:\/[^/]+)?)\/?$/;
+const downloadsRoute = /^\/downloads\/?$/;
 
 function BootScreen() {
   return (
@@ -102,7 +103,12 @@ export function AppLayout(props: RouteSectionProps) {
             <div class="relative isolate flex min-h-0 flex-1">
               <Sidebar />
               <main class="min-w-0 flex-1 overflow-y-auto">
-                <Show when={!servers.client()}>
+                <Show
+                  when={
+                    !servers.client() && offlineRoute.test(location.pathname) &&
+                    !downloadsRoute.test(location.pathname)
+                  }
+                >
                   <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm text-muted-foreground">
                     <span>
                       {servers.connectingId() ? t("common.loading") : servers.activeServer()?.name}

@@ -1,5 +1,6 @@
-import { For, Show, createMemo, createSignal } from "solid-js";
+import { For, Show, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 import {
+  ArrowLeft,
   Download,
   FolderOpen,
   Play,
@@ -23,7 +24,8 @@ import {
   useDownloads,
   type DownloadJob,
 } from "~/state/downloads";
-import { t } from "~/i18n";
+import { t, type MessageKey } from "~/i18n";
+import { groupDownloadedAlbums } from "~/lib/download-library";
 import { formatBytes } from "~/lib/format";
 import { isTauri } from "~/lib/platform";
 import { Page, PageHeader, Section } from "~/components/layout-bits";
@@ -130,11 +132,93 @@ function JobRow(props: { job: DownloadJob }) {
   );
 }
 
+function ReconnectPanel() {
+  const servers = useServers();
+  const [browserOffline, setBrowserOffline] = createSignal(navigator.onLine === false);
+  const [attempt, setAttempt] = createSignal<{
+    id: string;
+    result: "connected" | "need-password";
+  }>();
+  const result = () => {
+    const last = attempt();
+    return last?.id === servers.activeId() ? last?.result : undefined;
+  };
+  const connecting = () => Boolean(servers.connectingId());
+  const needsPassword = () => {
+    const id = servers.activeId();
+    return id !== null && !servers.passwords()[id];
+  };
+  const error = () => servers.startupError() as MessageKey | null;
+
+  onMount(() => {
+    const update = () => setBrowserOffline(navigator.onLine === false);
+    window.addEventListener("offline", update);
+    window.addEventListener("online", update);
+    update();
+    onCleanup(() => {
+      window.removeEventListener("offline", update);
+      window.removeEventListener("online", update);
+    });
+  });
+
+  const status = (): MessageKey | null => {
+    if (connecting()) return "downloads.connecting";
+    if (browserOffline()) return "downloads.noNetwork";
+    if (needsPassword() || result() === "need-password") return "error.noPassword";
+    if (error()) return error();
+    if (!servers.client()) return "downloads.offline";
+    if (result() === "connected") return "toast.connected";
+    return null;
+  };
+
+  const canReconnect = () =>
+    Boolean(servers.activeId()) && !connecting() && !browserOffline() && !needsPassword();
+
+  async function reconnect() {
+    const id = servers.activeId();
+    if (!id || !canReconnect()) return;
+    setAttempt(undefined);
+    const outcome = await servers.connect(id).catch(() => undefined);
+    if (outcome && servers.activeId() === id) setAttempt({ id, result: outcome });
+  }
+
+  return (
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm">
+      <div class="min-w-0">
+        <p class="truncate font-medium">{servers.activeServer()?.name}</p>
+        <p role="status" class="text-muted-foreground">
+          <Show when={status()}>
+            {(message) => t(message(), { name: servers.activeServer()?.name ?? "" })}
+          </Show>
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <Show when={needsPassword() || error() || result() === "need-password"}>
+          <A href="/settings/servers" class={buttonVariants({ variant: "ghost", size: "sm" })}>
+            {t("settings.servers")}
+          </A>
+        </Show>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!canReconnect()}
+          onClick={() => void reconnect()}
+        >
+          <RotateCw class={connecting() ? "size-3.5 animate-spin" : "size-3.5"} />
+          {t("downloads.reconnect")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 export default function DownloadsPage() {
   const servers = useServers();
   const player = usePlayer();
   const [confirmOpen, setConfirmOpen] = createSignal(false);
   const [removing, setRemoving] = createSignal(false);
+  const [view, setView] = createSignal<"tracks" | "albums">("tracks");
+  const [selection, setSelection] = createSignal<{ serverId: string | null; key: string }>();
 
   const entries = createMemo(() =>
     downloadEntries()
@@ -142,15 +226,24 @@ export default function DownloadsPage() {
       .sort((a, b) => b.downloadedAt - a.downloadedAt),
   );
   const songs = createMemo<Song[]>(() => entries().map((entry) => entry.song));
+  const albums = createMemo(() => groupDownloadedAlbums(songs()));
+  const selectedAlbum = () => {
+    const selected = selection();
+    return selected && selected.serverId === servers.activeId()
+      ? albums().find((album) => album.key === selected.key)
+      : undefined;
+  };
+  const albumTitle = (title: string) => title || t("common.unknownAlbum");
+  const albumArtist = (artist: string) => artist || t("common.unknownArtist");
   const jobs = createMemo(() =>
     downloadJobs().filter((job) => job.serverId === servers.activeId()),
   );
   const totalBytes = () =>
     entries().reduce((sum, entry) => sum + entry.size, 0);
 
-  function playSongs(list: Song[]) {
+  function playSongs(list: Song[], sourceName = t("downloads.title")) {
     if (!list.length) return;
-    player.playNow(list, 0, t("downloads.title"));
+    player.playNow(list, 0, sourceName);
   }
 
   async function removeAll() {
@@ -219,6 +312,7 @@ export default function DownloadsPage() {
         }
       />
 
+      <ReconnectPanel />
       <Show
         when={isTauri}
         fallback={
@@ -265,12 +359,95 @@ export default function DownloadsPage() {
               </Button>
             }
           >
-            <TrackList
-              songs={songs()}
-              sourceName={t("downloads.title")}
-              showCover
-              showAlbum
-            />
+            <div role="group" aria-label={t("downloads.downloaded")} class="flex gap-2">
+              <Button
+                size="sm"
+                variant={view() === "tracks" ? "secondary" : "ghost"}
+                aria-pressed={view() === "tracks"}
+                onClick={() => {
+                  setView("tracks");
+                  setSelection(undefined);
+                }}
+              >
+                {t("downloads.tracks")}
+              </Button>
+              <Button
+                size="sm"
+                variant={view() === "albums" ? "secondary" : "ghost"}
+                aria-pressed={view() === "albums"}
+                onClick={() => setView("albums")}
+              >
+                {t("nav.albums")}
+              </Button>
+            </div>
+            <Show
+              when={view() === "albums"}
+              fallback={
+                <TrackList
+                  songs={songs()}
+                  sourceName={t("downloads.title")}
+                  showCover
+                  showAlbum
+                />
+              }
+            >
+              <Show
+                when={selectedAlbum()}
+                fallback={
+                  <ul class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
+                    <For each={albums()}>
+                      {(album) => (
+                        <li class="min-w-0">
+                          <button
+                            type="button"
+                            class="flex w-full flex-col gap-2 rounded-md p-1.5 text-start hover:bg-accent/60 focus-visible:outline-2 focus-visible:outline-ring"
+                            onClick={() => setSelection({ serverId: servers.activeId(), key: album.key })}
+                          >
+                            <Cover
+                              coverArtId={album.songs.find((song) => song.coverArt)?.coverArt}
+                              class="aspect-square w-full rounded-md"
+                            />
+                            <span class="w-full min-w-0">
+                              <span class="block truncate text-sm font-medium">{albumTitle(album.title)}</span>
+                              <span class="block truncate text-xs text-muted-foreground">
+                                {albumArtist(album.artist)} · {t("album.songCount", { count: album.songs.length })}
+                              </span>
+                            </span>
+                          </button>
+                        </li>
+                      )}
+                    </For>
+                  </ul>
+                }
+              >
+                {(album) => (
+                  <div class="space-y-3">
+                    <Button variant="ghost" size="sm" onClick={() => setSelection(undefined)}>
+                      <ArrowLeft class="size-4" />
+                      {t("action.back")}
+                    </Button>
+                    <Section
+                      title={albumTitle(album().title)}
+                      action={
+                        <div class="flex flex-wrap gap-2">
+                          <Button size="sm" onClick={() => playSongs(album().songs, albumTitle(album().title))}>
+                            <Play class="size-4 fill-current" />
+                            {t("action.play")}
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => playSongs(shuffled(album().songs), albumTitle(album().title))}>
+                            <Shuffle class="size-3.5" />
+                            {t("action.shuffle")}
+                          </Button>
+                        </div>
+                      }
+                    >
+                      <p class="text-sm text-muted-foreground">{albumArtist(album().artist)}</p>
+                      <TrackList songs={album().songs} sourceName={albumTitle(album().title)} showCover trackNumbers />
+                    </Section>
+                  </div>
+                )}
+              </Show>
+            </Show>
           </Section>
         </Show>
       </Show>

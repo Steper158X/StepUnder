@@ -178,6 +178,11 @@ export interface StreamOptions {
   format?: string;
 }
 
+export type SearchCategory = keyof SearchResult;
+export type SearchPages = Partial<Record<SearchCategory, { count: number; offset?: number }>>;
+
+export const SEARCH_PAGE_SIZE = 25;
+
 /**
  * Minimal Subsonic / OpenSubsonic client tailored for Navidrome.
  * Requests run through the Tauri HTTP plugin so browser CORS never applies.
@@ -577,12 +582,16 @@ export class SubsonicClient {
     };
   }
 
-  async search3(query: string, limit = 25): Promise<SearchResult> {
+  async search3(query: string, pages?: SearchPages): Promise<SearchResult> {
+    const count = (category: SearchCategory) => pages ? pages[category]?.count ?? 0 : SEARCH_PAGE_SIZE;
     const body = await this.request("search3", {
       query,
-      artistCount: limit,
-      albumCount: limit,
-      songCount: limit,
+      artistCount: count("artists"),
+      artistOffset: pages?.artists?.offset,
+      albumCount: count("albums"),
+      albumOffset: pages?.albums?.offset,
+      songCount: count("songs"),
+      songOffset: pages?.songs?.offset,
     });
     return {
       artists: (body.searchResult3?.artist ?? []) as Artist[],
