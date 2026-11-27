@@ -119,9 +119,6 @@ export const es: PartialMessages = {
   "field.password": "Contraseña",
   "field.passwordPlaceholder": "••••••••",
   "field.savePassword": "Guardar contraseña",
-  "field.savePasswordHint":
-    "Guarda la contraseña en el almacén de credenciales del sistema operativo.",
-
   "error.generic": "Algo salió mal. Inténtalo de nuevo.",
   "error.authFailed": "Usuario o contraseña incorrectos.",
   "error.notAuthorized": "Esta cuenta no tiene permiso para usar la API.",

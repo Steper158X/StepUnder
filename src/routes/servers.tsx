@@ -367,7 +367,6 @@ export default function ServersPage() {
               checked={remember()}
               onChange={setRemember}
               label={t("servers.remember")}
-              description={t("field.savePasswordHint")}
             />
             <Show when={error()}>
               <FieldError>{error()}</FieldError>

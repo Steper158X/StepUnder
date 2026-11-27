@@ -127,9 +127,6 @@ const en = {
   "field.password": "Password",
   "field.passwordPlaceholder": "••••••••",
   "field.savePassword": "Save password",
-  "field.savePasswordHint":
-    "Stores the password in your operating system's credential vault.",
-
   "error.generic": "Something went wrong. Please try again.",
   "error.authFailed": "Wrong username or password.",
   "error.notAuthorized": "This account is not allowed to use the API.",
@@ -727,9 +724,6 @@ const th: Record<MessageKey, string> = {
   "field.password": "รหัสผ่าน",
   "field.passwordPlaceholder": "••••••••",
   "field.savePassword": "จำรหัสผ่าน",
-  "field.savePasswordHint":
-    "เก็บรหัสผ่านไว้ในระบบจัดเก็บข้อมูลลับของระบบปฏิบัติการ",
-
   "error.generic": "เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง",
   "error.authFailed": "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง",
   "error.notAuthorized": "บัญชีนี้ไม่ได้รับอนุญาตให้ใช้ API",

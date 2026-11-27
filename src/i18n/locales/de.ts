@@ -119,9 +119,6 @@ export const de: PartialMessages = {
   "field.password": "Passwort",
   "field.passwordPlaceholder": "••••••••",
   "field.savePassword": "Passwort speichern",
-  "field.savePasswordHint":
-    "Speichert das Passwort im Anmeldeinformationsspeicher deines Betriebssystems.",
-
   "error.generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
   "error.authFailed": "Falscher Benutzername oder falsches Passwort.",
   "error.notAuthorized": "Dieses Konto darf die API nicht verwenden.",

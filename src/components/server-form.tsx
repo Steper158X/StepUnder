@@ -195,7 +195,6 @@ export function ServerForm(props: ServerFormProps) {
         checked={savePassword()}
         onChange={setSavePassword}
         label={t("field.savePassword")}
-        description={isMobile ? undefined : t("field.savePasswordHint")}
       />
 
       <Show when={error()}>

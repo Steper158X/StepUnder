@@ -119,8 +119,6 @@ export const zh: PartialMessages = {
   "field.password": "密码",
   "field.passwordPlaceholder": "••••••••",
   "field.savePassword": "保存密码",
-  "field.savePasswordHint": "密码将保存在操作系统的凭据库中。",
-
   "error.generic": "出了点问题，请重试。",
   "error.authFailed": "用户名或密码错误。",
   "error.notAuthorized": "此账号无权使用 API。",
