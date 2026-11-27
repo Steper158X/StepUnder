@@ -54,7 +54,7 @@ const harness = new Function("handlerJs", `
   let nativeQueueSignature = "", pendingNativeSnapshot = null, nativeRecovery = null, scrobbledCurrent = true;
   let stops = 0, reports = 0, ready = false, persisted = null;
   const state = { queue: [], index: -1 };
-  const servers = { activeId: () => activeId, client: () => activeId ? {} : null };
+  const servers = { activeId: () => activeId, client: () => null };
   const current = () => state.queue[state.index];
   const setState = (key, value) => typeof key === "string" ? state[key] = value : Object.assign(state, key);
   const queueSignature = (queue, repeat, shuffle, sourceName) => JSON.stringify([queue, repeat, shuffle, sourceName]);

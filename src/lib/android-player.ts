@@ -4,6 +4,7 @@ export interface NativeTrack {
   id: string;
   url: string;
   fallbackUrl?: string;
+  compatibilityUrl?: string;
   artworkUrl?: string;
   song: Song;
 }

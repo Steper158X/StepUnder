@@ -137,11 +137,14 @@ class PlaybackEngine(private val context: Context) {
             }
             override fun onEvents(player: Player, events: Player.Events) { publish() }
             override fun onPlayerError(error: PlaybackException) {
-                val item = queue.optJSONArray("items")?.optJSONObject(player.currentMediaItemIndex)
-                val fallback = item?.optString("fallbackUrl")
-                if (item != null && !fallback.isNullOrBlank() && item.optString("url") != fallback) {
-                    item.put("url", fallback)
-                    queue.put("currentIndex", player.currentMediaItemIndex).put("position", player.currentPosition / 1000.0).put("autoplay", true)
+                val index = player.currentMediaItemIndex
+                val item = queue.optJSONArray("items")?.optJSONObject(index)
+                val fallback = item?.let { retryUrl(it, error.errorCode) }
+                if (item != null && fallback != null) {
+                    item.put("activeUrl", fallback)
+                    queue.put("currentIndex", index)
+                        .put("position", player.currentPosition / 1000.0)
+                        .put("autoplay", player.playWhenReady)
                     load(queue, false)
                 } else {
                     player.pause()
@@ -152,19 +155,47 @@ class PlaybackEngine(private val context: Context) {
         })
         main.post(ticker)
     }
+    private fun activeUrl(item: JSONObject): String = item.optString("activeUrl", item.optString("url"))
+
+    private fun retryUrl(item: JSONObject, errorCode: Int): String? {
+        val currentUrl = activeUrl(item)
+        val compatibility = item.optString("compatibilityUrl")
+        if (currentUrl == compatibility) return null
+        val formatError = when (errorCode) {
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODING_FAILED,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED,
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+            PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED -> true
+            else -> false
+        }
+        if (formatError && compatibility.isNotBlank()) return compatibility
+        return item.optString("fallbackUrl").takeIf { currentUrl == item.optString("url") && it.isNotBlank() && it != currentUrl }
+    }
+
     fun load(input: JSONObject, preserve: Boolean) {
-        val items = input.optJSONArray("items") ?: return
+        val next = JSONObject(input.toString())
+        val items = next.optJSONArray("items") ?: return
         if (items.length() == 0) { stop(); return }
         val old = queue.optJSONArray("items")
-        val sameItems = old?.length() == items.length() && (0 until items.length()).all { i ->
-            old?.optJSONObject(i)?.optString("url") == items.optJSONObject(i)?.optString("url")
-        }
         val index = input.optInt("currentIndex", 0).coerceIn(0, items.length() - 1)
-        val retain = preserve && inUse && old?.optJSONObject(player.currentMediaItemIndex)?.optString("id") == items.optJSONObject(index)?.optString("id") && queue.optString("serverId") == input.optString("serverId")
+        val previousItem = old?.optJSONObject(player.currentMediaItemIndex)
+        val nextItem = items.getJSONObject(index)
+        val retain = preserve && inUse && previousItem?.optString("id") == nextItem.optString("id") && queue.optString("serverId") == input.optString("serverId")
+        if (retain && listOf("url", "fallbackUrl", "compatibilityUrl").all {
+                previousItem.optString(it) == nextItem.optString(it)
+            }) {
+            previousItem.optString("activeUrl").takeIf { it.isNotBlank() }?.let { nextItem.put("activeUrl", it) }
+        }
+        val sameItems = old?.length() == items.length() && (0 until items.length()).all { i ->
+            activeUrl(old.getJSONObject(i)) == activeUrl(items.getJSONObject(i))
+        }
         val position = if (retain) player.currentPosition else (input.optDouble("position", 0.0).coerceAtLeast(0.0) * 1000).toLong()
         val autoplay = if (preserve && inUse) player.playWhenReady else input.optBoolean("autoplay", true)
         updatingQueue = true
-        queue = JSONObject(input.toString())
+        queue = next
         volume = input.optDouble("volume", volume.toDouble()).toFloat().coerceIn(0f, 1f)
         muted = input.optBoolean("muted", muted)
         inUse = true
@@ -173,7 +204,7 @@ class PlaybackEngine(private val context: Context) {
         if (!preserve || !sameItems || player.mediaItemCount == 0) {
             val media = (0 until items.length()).map { i ->
                 val track = items.getJSONObject(i)
-                val url = track.getString("url")
+                val url = activeUrl(track)
                 MediaItem.Builder().setMediaId(track.getString("id"))
                     .setUri(if (url.startsWith("/")) Uri.fromFile(File(url)) else Uri.parse(url)).build()
             }

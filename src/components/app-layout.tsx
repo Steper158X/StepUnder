@@ -1,5 +1,5 @@
-import { Navigate, type RouteSectionProps } from "@solidjs/router";
-import { Show, createEffect, createSignal, onCleanup } from "solid-js";
+import { A, Navigate, useLocation, type RouteSectionProps } from "@solidjs/router";
+import { Show, createEffect, createSignal, lazy, onCleanup } from "solid-js";
 import { useServers } from "~/state/servers";
 import { playerLayout, uiStyle } from "~/state/settings";
 import { usePlayer } from "~/player/store";
@@ -11,6 +11,9 @@ import { QueuePanel } from "~/components/queue-panel";
 import { OutputSheet } from "~/components/output-sheet";
 import { BlurredArtwork, Spinner } from "~/components/common";
 import { Logo } from "~/components/logo";
+
+const DownloadsPage = lazy(() => import("~/routes/downloads"));
+const offlineRoute = /^(\/downloads|\/library|\/settings(?:\/[^/]+)?)\/?$/;
 
 function BootScreen() {
   return (
@@ -50,6 +53,7 @@ function GlassBackdrop() {
 
 export function AppLayout(props: RouteSectionProps) {
   const servers = useServers();
+  const location = useLocation();
   const floating = () => playerLayout() === "floating";
   const [bar, setBar] = createSignal<HTMLDivElement>();
   const [barSpace, setBarSpace] = createSignal(0);
@@ -78,7 +82,7 @@ export function AppLayout(props: RouteSectionProps) {
   return (
     <Show when={servers.ready()} fallback={<BootScreen />}>
       <Show
-        when={servers.client()}
+        when={servers.activeId()}
         fallback={
           <Navigate
             href={servers.servers().length > 0 ? "/servers" : "/setup"}
@@ -98,7 +102,22 @@ export function AppLayout(props: RouteSectionProps) {
             <div class="relative isolate flex min-h-0 flex-1">
               <Sidebar />
               <main class="min-w-0 flex-1 overflow-y-auto">
-                {props.children}
+                <Show when={!servers.client()}>
+                  <div class="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2 text-sm text-muted-foreground">
+                    <span>
+                      {servers.connectingId() ? t("common.loading") : servers.activeServer()?.name}
+                    </span>
+                    <A href="/servers" class="text-primary hover:underline">
+                      {t("servers.title")}
+                    </A>
+                  </div>
+                </Show>
+                <Show
+                  when={servers.client() || offlineRoute.test(location.pathname)}
+                  fallback={<DownloadsPage />}
+                >
+                  {props.children}
+                </Show>
                 <Show when={floating()}>
                   <div
                     aria-hidden="true"

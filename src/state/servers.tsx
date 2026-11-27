@@ -1,5 +1,7 @@
 import {
+  batch,
   createContext,
+  onCleanup,
   createMemo,
   createSignal,
   onMount,
@@ -111,9 +113,11 @@ export function ServersProvider(props: { children: JSX.Element }) {
   }
 
   async function activate(id: string, nextClient: SubsonicClient) {
-    setClient(nextClient);
-    setActiveId(id);
-    setStartupError(null);
+    batch(() => {
+      setClient(nextClient);
+      setActiveId(id);
+      setStartupError(null);
+    });
     await writeSetting("activeServerId", id);
   }
 
@@ -193,17 +197,16 @@ export function ServersProvider(props: { children: JSX.Element }) {
     const server = servers().find((item) => item.id === id);
     if (!server) return "need-password";
     const password = passwords()[id];
-    if (!password) {
-      setActiveId(id);
-      return "need-password";
-    }
+    if (!password) return "need-password";
 
     setConnectingId(id);
     setStartupError(null);
     try {
       const probe = buildClient(server, password);
       await probe.ping();
-      await activate(id, probe);
+      if (connectingId() === id && servers().includes(server)) {
+        await activate(id, probe);
+      }
       return "connected";
     } catch (error) {
       console.error("Failed to connect", error);
@@ -257,6 +260,18 @@ export function ServersProvider(props: { children: JSX.Element }) {
     await writeSetting("activeServerId", null);
   }
 
+  function reconnect() {
+    const id = activeId();
+    if (id && passwords()[id] && !client() && !connectingId()) {
+      void connect(id).catch(() => undefined);
+    }
+  }
+
+  onMount(() => {
+    window.addEventListener("online", reconnect);
+    onCleanup(() => window.removeEventListener("online", reconnect));
+  });
+
   onMount(async () => {
     const [storedServers, lastActive] = await Promise.all([
       readSetting<ServerConfig[]>("servers", []),
@@ -279,14 +294,9 @@ export function ServersProvider(props: { children: JSX.Element }) {
     );
     setPasswords(secrets);
 
-    // Try to restore the previous session before rendering the app shell so the
-    // user does not see a flash of the servers page on every launch.
     if (lastActive && list.some((server) => server.id === lastActive)) {
-      try {
-        await connect(lastActive);
-      } catch {
-        // startupError is already set by connect()
-      }
+      setActiveId(lastActive);
+      if (secrets[lastActive]) void connect(lastActive).catch(() => undefined);
     }
 
     setReady(true);

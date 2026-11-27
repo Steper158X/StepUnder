@@ -149,6 +149,12 @@ uploads. Everything stays between you and your server.
 - **Audio output** — choose which speaker or headphones to use.
 - **Streaming quality** — original file, or transcode to MP3 / AAC / Opus / FLAC
   with an optional bitrate cap.
+- **DSD playback** — the web and Android players request server-side FLAC for
+  DSF and DFF tracks. The request does not apply StepUnder's bitrate cap.
+  The server must support FLAC transcoding and controls the output sample rate
+  and bit depth. If the output sample rate is too high for your device, use a
+  server profile that produces 24-bit FLAC at 88.2 kHz. On Android, download
+  the FLAC version for offline playback.
 - **Scrobbling** — report plays to your server, or turn it off.
 - **Discord Rich Presence** — optionally show what you're listening to.
 

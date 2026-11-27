@@ -64,7 +64,9 @@ import {
   onNativePlayerEvent,
   type NativePlayerEvent,
   type NativeQueueSnapshot,
+  type NativeTrack,
 } from "~/lib/android-player";
+import { planStream } from "./stream-policy";
 import { clearDiscordPresence, updateDiscordPresence } from "~/lib/discord";
 import { readSetting, writeSetting } from "~/lib/storage";
 import { toast } from "~/components/toaster";
@@ -165,6 +167,8 @@ export interface PlayerContextValue {
   patchSongRating: (songId: string, rating: number) => void;
 }
 
+type PlaybackSource = Pick<NativeTrack, "url" | "fallbackUrl" | "compatibilityUrl">;
+
 const PlayerContext = createContext<PlayerContextValue>();
 
 const INITIAL_STATE: PlayerState = {
@@ -239,9 +243,9 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   // mpv renames its mixer entry for every file it loads, even when playback
   // never pauses between tracks, so each load needs its own claim.
   let mpvClaimPending = false;
-  // Song id when the current track plays from a downloaded file, so a missing
-  // file can fall back to streaming.
-  let localSongId: string | null = null;
+  let mpvLocalSongId: string | null = null;
+  let webSource: (PlaybackSource & { autoplay: boolean }) | null = null;
+  let webPlayAttempt = 0;
 
   // Android: ExoPlayer plays everything; the web and mpv engines are unused.
   const nativeEngine = hasNativePlayer();
@@ -262,6 +266,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   let pendingSeek = 0;
   let scrobbledCurrent = false;
   let restoreAttempted = false;
+  let playerSettingsLoaded = false;
   let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
   const current = createMemo<Song | null>(
@@ -350,10 +355,10 @@ export function PlayerProvider(props: { children: JSX.Element }) {
    * forget it and stream the track instead. Returns false when not local.
    */
   function fallBackToStream(): boolean {
-    const songId = localSongId;
+    const songId = mpvLocalSongId;
     const serverId = servers.activeId();
     if (!songId || !serverId || current()?.id !== songId) return false;
-    localSongId = null;
+    mpvLocalSongId = null;
     forgetDownloads([downloadKey(serverId, songId)]);
     loadAndPlay(state.index, { autoplay: true, position: state.position });
     return true;
@@ -384,44 +389,52 @@ export function PlayerProvider(props: { children: JSX.Element }) {
 
   function localFile(track: Song): string | null {
     const serverId = servers.activeId();
-    return isTauri && preferLocal() && serverId
+    return isTauri && (preferLocal() || !servers.client()) && serverId
       ? localPath(serverId, track.id)
       : null;
   }
 
-  /**
-   * Where a track plays from. mpv and ExoPlayer open local paths directly;
-   * the web player reads them through Tauri's asset protocol.
-   */
-  function trackUrl(
+  function playbackSource(
     track: Song,
-    local: string | null = localFile(track),
-  ): string | null {
-    if (local) return usingMpv() || nativeEngine ? local : convertFileSrc(local);
+    local: string | null,
+    engine: "web" | "android" | "mpv",
+  ): PlaybackSource {
     const client = servers.client();
-    if (!client) return null;
-    return client.streamUrl(track.id, {
-      maxBitRate: maxBitRate(),
-      format: streamFormat(),
-    });
+    const plan = planStream(track, engine, { maxBitRate: maxBitRate(), format: streamFormat() }, local);
+    const localUrl = local && (plan.useLocal || !client)
+      ? (engine === "web" ? convertFileSrc(local) : local)
+      : undefined;
+    const primary = !localUrl || engine !== "mpv" ? client?.streamUrl(track.id, plan.primary) : undefined;
+    return {
+      url: localUrl ?? primary ?? "",
+      fallbackUrl: localUrl && engine !== "mpv" ? primary : undefined,
+      compatibilityUrl: plan.compatibility && client ? client.streamUrl(track.id, plan.compatibility) : undefined,
+    };
   }
 
-  const nativeSources = new Map<string, { url: string; fallbackUrl?: string; artworkUrl?: string }>();
+  const nativeSources = new Map<string, PlaybackSource & Pick<NativeTrack, "artworkUrl">>();
+  let nativeSourceClient: ReturnType<typeof servers.client> = null;
   function nativeQueue(index = state.index, position = state.position, autoplay = state.playing): NativeQueueSnapshot {
     const client = servers.client();
+    if (client !== nativeSourceClient) {
+      nativeSources.clear();
+      nativeSourceClient = client;
+    }
+    const items = state.queue.map(song => {
+      const local = localFile(song);
+      const key = JSON.stringify([servers.activeId(), song.id, song.suffix, song.contentType, song.coverArt, local, maxBitRate(), streamFormat()]);
+      let source = nativeSources.get(key);
+      if (!source) {
+        source = {
+          ...playbackSource(song, local, "android"),
+          artworkUrl: song.coverArt && client ? client.coverUrl(song.coverArt, 512) : undefined,
+        };
+        nativeSources.set(key, source);
+      }
+      return { id: song.id, song: { ...song }, ...source };
+    });
     return {
-      items: state.queue.map(song => {
-        const local = localFile(song);
-        const key = JSON.stringify([servers.activeId(), song.id, local, maxBitRate(), streamFormat()]);
-        let source = nativeSources.get(key);
-        if (!source) {
-          source = { url: trackUrl(song, local) ?? "",
-            fallbackUrl: client?.streamUrl(song.id, { maxBitRate: maxBitRate(), format: streamFormat() }),
-            artworkUrl: song.coverArt && client ? client.coverUrl(song.coverArt, 512) : undefined };
-          nativeSources.set(key, source);
-        }
-        return { id: song.id, song: { ...song }, ...source };
-      }),
+      items,
       currentIndex: index, position, autoplay,
       repeat: state.repeat, shuffle: state.shuffle, radio: state.radio,
       serverId: servers.activeId(), sourceName: state.sourceName,
@@ -434,7 +447,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     switch (event.type) {
       case "snapshot":
       case "state": {
-        if (!servers.activeId() || !servers.client()) {
+        if (!servers.activeId()) {
           if (event.type === "snapshot") pendingNativeSnapshot = event;
           return;
         }
@@ -487,7 +500,6 @@ export function PlayerProvider(props: { children: JSX.Element }) {
         break;
       case "error":
         console.warn("ExoPlayer playback failed", event.message);
-        if (fallBackToStream()) return;
         nativeLoaded = false;
         setState({
           playing: false,
@@ -507,7 +519,15 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     const track = state.queue[index];
     if (!track) return;
     const local = localFile(track);
-    if (!client && !local) return;
+    if (!client && !local) {
+      setState({ playing: false, loading: false, error: t("player.streamError") });
+      return;
+    }
+    if (nativeEngine && !client && state.queue.some((song) => !localFile(song))) {
+      const queue = state.queue.filter((song) => localFile(song));
+      index = state.queue.slice(0, index).filter((song) => localFile(song)).length;
+      setState("queue", queue);
+    }
 
     scrobbledCurrent = false;
     const resumeAt = options.position ?? 0;
@@ -521,8 +541,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       duration: track.duration ?? 0,
     });
 
-    localSongId = local ? track.id : null;
-    const url = trackUrl(track, local)!;
+    mpvLocalSongId = usingMpv() && local ? track.id : null;
     updateMediaSession(track);
     reportNowPlaying(track);
 
@@ -536,10 +555,9 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     }
 
     if (usingMpv()) {
-      audio.pause();
-      audio.removeAttribute("src");
+      clearWebSource();
       mpvClaimPending = true;
-      void mpvLoad(url, {
+      void mpvLoad(playbackSource(track, local, "mpv").url, {
         position: resumeAt,
         autoplay: options.autoplay !== false,
         volume: state.volume,
@@ -562,26 +580,61 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       return;
     }
 
-    audio.src = url;
+    setWebSource(playbackSource(track, local, "web"), options.autoplay !== false);
+  }
 
-    if (options.autoplay !== false) {
-      void audio.play().catch((error) => {
-        console.warn("Playback failed", error);
-        setState({
-          playing: false,
-          loading: false,
-          error: t("player.streamError"),
-        });
-      });
-    } else {
-      setState({ playing: false, loading: false });
+  function clearWebSource() {
+    webSource = null;
+    webPlayAttempt++;
+    audio.pause();
+    audio.removeAttribute("src");
+  }
+
+  function setWebSource(source: PlaybackSource, autoplay: boolean) {
+    webPlayAttempt++;
+    webSource = { ...source, autoplay };
+    audio.src = source.url;
+    if (autoplay) playWebSource(webSource);
+    else setState({ playing: false, loading: false });
+  }
+
+  function playWebSource(source: NonNullable<typeof webSource>) {
+    source.autoplay = true;
+    const attempt = ++webPlayAttempt;
+    void audio.play().catch((error: DOMException) => {
+      if (attempt !== webPlayAttempt || error.name === "AbortError") return;
+      if (error.name === "NotSupportedError") {
+        handleWebError(audio.error?.code ?? MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED);
+      } else {
+        source.autoplay = false;
+        setState({ playing: false, loading: false, error: t("player.streamError") });
+      }
+    });
+  }
+
+  function handleWebError(code: number) {
+    const source = webSource;
+    if (!source) return;
+    const formatError = code === MediaError.MEDIA_ERR_DECODE || code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED;
+    const useCompatibility = formatError && !!source.compatibilityUrl;
+    const url = useCompatibility ? source.compatibilityUrl : source.fallbackUrl;
+    if (url && code !== MediaError.MEDIA_ERR_ABORTED) {
+      pendingSeek = audio.readyState > 0 ? audio.currentTime : (pendingSeek || state.position);
+      setState({ position: pendingSeek, error: null, loading: true });
+      setWebSource({ url, compatibilityUrl: useCompatibility ? undefined : source.compatibilityUrl }, source.autoplay);
+      return;
     }
+    source.autoplay = false;
+    webPlayAttempt++;
+    setState({ playing: false, loading: false, error: t("player.streamError") });
   }
 
   function playNow(songs: Song[], index = 0, sourceName?: string) {
     const list = songs.filter(Boolean);
     if (!list.length) return;
     const safeIndex = Math.min(Math.max(index, 0), list.length - 1);
+    if (!servers.client() && !localFile(list[safeIndex])) return;
+    restoreAttempted = true;
     stopRadio();
     setState({
       queue: [...list],
@@ -772,16 +825,14 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       );
       return;
     }
-    if (!audio.src) {
+    if (!webSource) {
       loadAndPlay(state.index, {
         autoplay: true,
         position: state.position,
       });
       return;
     }
-    void audio
-      .play()
-      .catch(() => setState({ playing: false, loading: false }));
+    playWebSource(webSource);
   }
 
   function pause() {
@@ -793,6 +844,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       void mpvPause(true).catch(() => undefined);
       return;
     }
+    if (webSource) webSource.autoplay = false;
+    webPlayAttempt++;
     audio.pause();
   }
 
@@ -852,12 +905,9 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       nativeSeek(value);
     } else if (usingMpv()) {
       void mpvSeek(value).catch(() => undefined);
-    } else {
-      try {
-        if (Number.isFinite(value)) audio.currentTime = value;
-      } catch {
-        // seeking before metadata is ready is a no-op
-      }
+    } else if (Number.isFinite(value)) {
+      if (audio.readyState === 0) pendingSeek = value;
+      else audio.currentTime = value;
     }
     setState("position", value);
     scheduleDiscordPresence(0);
@@ -890,8 +940,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   }
 
   function clearQueue() {
-    audio.pause();
-    audio.removeAttribute("src");
+    clearWebSource();
     try {
       audio.load();
     } catch {
@@ -989,6 +1038,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
 
   function saveNow() {
     const serverId = servers.activeId();
+    if (!playerSettingsLoaded || !servers.ready() || !nativeReady()) return;
     if (!serverId || state.queue.length === 0) {
       void writeSetting("player", null);
       return;
@@ -1082,6 +1132,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   }
 
   audio.addEventListener("timeupdate", () => {
+    if (!webSource || audio.readyState === 0) return;
     setState("position", audio.currentTime || 0);
     maybeScrobble();
     try {
@@ -1130,13 +1181,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   audio.addEventListener("ended", () => advance(true));
 
   audio.addEventListener("error", () => {
-    if (!audio.src) return;
-    if (fallBackToStream()) return;
-    setState({
-      playing: false,
-      loading: false,
-      error: t("player.streamError"),
-    });
+    if (audio.error) handleWebError(audio.error.code);
   });
 
   createEffect(() => {
@@ -1203,8 +1248,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
           }
           mpvLoaded = false;
         } else {
-          audio.pause();
-          audio.removeAttribute("src");
+          clearWebSource();
         }
 
         if (index >= 0) {
@@ -1236,8 +1280,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   // Queue edits are commands; the service owns position and progression.
   createEffect(() => {
     const id = servers.activeId();
-    const client = servers.client();
-    if (pendingNativeSnapshot && id && client) {
+    if (pendingNativeSnapshot && id) {
       const snapshot = pendingNativeSnapshot;
       pendingNativeSnapshot = null;
       untrack(() => handleNativeEvent(snapshot));
@@ -1249,9 +1292,11 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     const signature = queueSignature(state.queue, state.repeat, state.shuffle, state.sourceName);
     if (signature === nativeQueueSignature) return;
     untrack(() => {
-      if (!nativeLoaded || nativeServerId !== servers.activeId() || !servers.client()) return;
+      if (!nativeLoaded || nativeServerId !== servers.activeId()) return;
+      const snapshot = nativeQueue();
+      if (snapshot.items.some((item) => !item.url)) return;
       nativeQueueSignature = signature;
-      nativeSetQueue(nativeQueue());
+      nativeSetQueue(snapshot);
     });
   });
 
@@ -1303,8 +1348,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       servers.activeId,
       (id, previous) => {
         if (previous === undefined || id === previous) return;
-        audio.pause();
-        audio.removeAttribute("src");
+        clearWebSource();
         if (usingMpv()) void mpvStop().catch(() => undefined);
         mpvLoaded = false;
         if (nativeEngine) nativeStop();
@@ -1325,13 +1369,12 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     ),
   );
 
-  // Restore the previously playing queue once a client is available.
+  // Restore queue metadata without loading or starting a playback source.
   createEffect(() => {
     if (!nativeReady() || restoreAttempted) return;
     const saved = persisted();
-    const client = servers.client();
     const id = servers.activeId();
-    if (!saved || !client || !id) return;
+    if (!saved || !id) return;
     restoreAttempted = true;
     if (saved.serverId !== id || !saved.queue?.length) return;
 
@@ -1385,7 +1428,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
         progress.index === saved.index && saved.queue[progress.index]?.id === progress.songId) {
         saved.position = progress.position;
       }
-      if (!nativeLoaded) setPersisted(nativeRecovery ?? saved);
+      playerSettingsLoaded = true;
+      if (!nativeLoaded && !restoreAttempted) setPersisted(nativeRecovery ?? saved);
       if (!nativeLoaded && saved && typeof saved.volume === "number") {
         setState("volume", saved.volume);
       }
@@ -1431,8 +1475,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     onCleanup(() => {
       disposed = true;
       // A disposed player must not keep sounding with no UI attached to it.
-      audio.pause();
-      audio.removeAttribute("src");
+      clearWebSource();
       if (usingMpv()) void mpvStop().catch(() => undefined);
       for (const off of unlisteners) off();
       clearInterval(interval);

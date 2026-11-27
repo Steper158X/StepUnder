@@ -112,7 +112,7 @@ export default function ServersPage() {
     <div class="min-h-full overflow-y-auto">
       <Page class="max-w-3xl">
         <div class="mb-4">
-          <Show when={servers.client()}>
+          <Show when={servers.activeId()}>
             <Button
               variant="ghost"
               size="sm"
