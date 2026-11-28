@@ -147,6 +147,9 @@ export interface PlayerContextValue {
   toggle: () => void;
   play: () => void;
   pause: () => void;
+  sleepDeadline: Accessor<number | null>;
+  startSleepTimer: (minutes: number) => void;
+  cancelSleepTimer: () => void;
   stop: () => void;
   next: () => void;
   previous: () => void;
@@ -202,6 +205,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   const [queueOpen, setQueueOpen] = createSignal(false);
   const [nowPlayingOpen, setNowPlayingOpenSignal] = createSignal(false);
   const [lyricsOpen, setLyricsOpen] = createSignal(false);
+  const [sleepDeadline, setSleepDeadline] = createSignal<number | null>(null);
+  let sleepTimeout: ReturnType<typeof setTimeout> | undefined;
   const [persisted, setPersisted] = createSignal<PersistedPlayer | null>(null);
   // Star state shared by the player bar and every track list, so toggling a
   // favorite anywhere updates all of them.
@@ -843,6 +848,30 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     audio.pause();
   }
 
+  function cancelSleepTimer() {
+    clearTimeout(sleepTimeout);
+    sleepTimeout = undefined;
+    setSleepDeadline(null);
+  }
+
+  function reconcileSleepTimer() {
+    const deadline = sleepDeadline();
+    if (deadline === null) return;
+    const remaining = deadline - Date.now();
+    if (remaining <= 0) {
+      cancelSleepTimer();
+      pause();
+    } else {
+      clearTimeout(sleepTimeout);
+      sleepTimeout = setTimeout(reconcileSleepTimer, remaining);
+    }
+  }
+
+  function startSleepTimer(minutes: number) {
+    setSleepDeadline(Date.now() + minutes * 60_000);
+    reconcileSleepTimer();
+  }
+
   /** Pause and rewind to the start of the current track. */
   function stop() {
     pause();
@@ -1473,9 +1502,17 @@ export function PlayerProvider(props: { children: JSX.Element }) {
 
     const handleUnload = () => saveNow();
     window.addEventListener("beforeunload", handleUnload);
+    const handleVisibility = () => {
+      if (!document.hidden) reconcileSleepTimer();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pageshow", reconcileSleepTimer);
 
     onCleanup(() => {
       disposed = true;
+      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pageshow", reconcileSleepTimer);
+      cancelSleepTimer();
       // A disposed player must not keep sounding with no UI attached to it.
       clearWebSource();
       if (usingMpv()) void mpvStop().catch(() => undefined);
@@ -1560,6 +1597,9 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     toggle,
     play,
     pause,
+    sleepDeadline,
+    startSleepTimer,
+    cancelSleepTimer,
     stop,
     next,
     previous,

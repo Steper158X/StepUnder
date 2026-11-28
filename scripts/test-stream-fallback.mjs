@@ -103,6 +103,7 @@ function setupImports({ native, mpv, local, offline, streamSettings }) {
     "~/lib/android-player": {
       hasNativePlayer: () => native, nativeLoad: (queue) => { nativeQueue = queue; },
       onNativePlayerEvent: (fn) => { receiveNative = fn; }, nativeSnapshot: () => receiveNative({ type: "recovery" }),
+      nativePause: () => {},
     },
     "~/lib/android-media": { onAndroidMediaAction: () => {} },
     "~/lib/mpv": {
@@ -126,9 +127,12 @@ function setupImports({ native, mpv, local, offline, streamSettings }) {
 
 async function player({ native = false, mpv = false, local = null, offline = false, streamSettings = preferred } = {}) {
   const setup = setupImports({ native, mpv, local, offline, streamSettings });
+  setup.document = Object.assign(new EventTarget(), { hidden: false });
   const { PlayerProvider } = await load("../src/player/store.tsx", setup.imports);
   const startTimer = globalThis.setInterval;
   const addEvent = globalThis.addEventListener;
+  const previousDocument = globalThis.document;
+  globalThis.document = setup.document;
   globalThis.setInterval = () => 0;
   globalThis.addEventListener = () => {};
   globalThis.window = globalThis;
@@ -136,6 +140,7 @@ async function player({ native = false, mpv = false, local = null, offline = fal
   finally {
     globalThis.setInterval = startTimer;
     globalThis.addEventListener = addEvent;
+    globalThis.document = previousDocument;
   }
   return setup;
 }
@@ -144,6 +149,58 @@ const song = { id: "1", title: "Test", duration: 180 };
 const remoteUrl = "https://music.test/rest/stream?id=1";
 const compatibleUrl = `${remoteUrl}&format=flac`;
 const normalUrl = `${remoteUrl}&maxBitRate=192&format=mp3`;
+
+await test("Sleep timer replaces or cancels the deadline and pauses at expiry without rewinding", async ({ mock }) => {
+  const p = await player();
+  const secondSong = { ...song, id: "2" };
+  p.controls.playNow([song, secondSong]);
+  p.audio.metadata();
+  p.audio.dispatchEvent(new Event("playing"));
+  mock.timers.enable({ apis: ["Date", "setTimeout"], now: 0 });
+
+  p.controls.startSleepTimer(15);
+  mock.timers.tick(10 * 60_000);
+  p.controls.startSleepTimer(30);
+  p.controls.next();
+  assert.equal(p.controls.sleepDeadline(), 40 * 60_000, "changing tracks keeps the replacement deadline");
+  p.audio.metadata();
+  p.audio.dispatchEvent(new Event("playing"));
+  p.controls.seek(42);
+  mock.timers.tick(5 * 60_000);
+  assert.equal(p.controls.state.playing, true, "the replaced deadline does not pause");
+  p.controls.cancelSleepTimer();
+  mock.timers.tick(25 * 60_000);
+  assert.equal(p.controls.state.playing, true, "the canceled deadline does not pause");
+  assert.equal(p.controls.sleepDeadline(), null);
+
+  p.controls.startSleepTimer(15);
+  const queue = p.controls.state.queue;
+  mock.timers.tick(15 * 60_000);
+  assert.equal(p.controls.state.playing, false);
+  assert.equal(p.controls.sleepDeadline(), null);
+  assert.equal(p.controls.current(), secondSong);
+  assert.equal(p.controls.state.queue, queue);
+  assert.equal(p.audio.currentTime, 42);
+});
+
+await test("Sleep timer pauses a native player when visibility returns after a missed deadline", async ({ mock }) => {
+  const p = await player({ native: true });
+  const pause = mock.method(p.imports["~/lib/android-player"], "nativePause", () => {});
+  mock.timers.enable({ apis: ["Date", "setTimeout"], now: 0 });
+  p.controls.startSleepTimer(15);
+  mock.timers.setTime(16 * 60_000);
+  const previousDocument = globalThis.document;
+  globalThis.document = p.document;
+  try {
+    p.document.dispatchEvent(new Event("visibilitychange"));
+    p.document.dispatchEvent(new Event("visibilitychange"));
+    mock.timers.tick(15 * 60_000);
+  } finally {
+    globalThis.document = previousDocument;
+  }
+  assert.equal(pause.mock.callCount(), 1);
+  assert.equal(p.controls.sleepDeadline(), null);
+});
 
 const web = await player();
 web.controls.playSong(song);

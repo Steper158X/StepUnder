@@ -1,4 +1,4 @@
-import { Show, createSignal } from "solid-js";
+import { For, Show, createEffect, createSignal, onCleanup } from "solid-js";
 import { A, useNavigate } from "@solidjs/router";
 import {
   Heart,
@@ -13,6 +13,7 @@ import {
   SkipBack,
   SkipForward,
   Square,
+  Timer,
   Volume1,
   Volume2,
   VolumeX,
@@ -29,6 +30,14 @@ import { isMobile } from "~/lib/platform";
 import { toast } from "~/components/toaster";
 import { Cover } from "~/components/common";
 import { Slider } from "~/components/ui/slider";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 
 function ControlButton(props: {
   onClick?: () => void;
@@ -101,6 +110,59 @@ export function toggleAutoMix(player: ReturnType<typeof usePlayer>) {
   else if (current) player.startRadio(current);
 }
 
+function SleepTimerControl(props: { class?: string }) {
+  const player = usePlayer();
+  const [open, setOpen] = createSignal(false);
+  const [remaining, setRemaining] = createSignal(0);
+  const active = () => player.sleepDeadline() !== null;
+  const label = () => t(active() ? "player.sleepTimerActive" : "player.sleepTimer");
+
+  createEffect(() => {
+    const deadline = player.sleepDeadline();
+    if (deadline === null || !open()) return;
+    const update = () => setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000)));
+    update();
+    const interval = setInterval(update, 1000);
+    onCleanup(() => clearInterval(interval));
+  });
+
+  return (
+    <DropdownMenu open={open()} onOpenChange={setOpen} placement="top-end">
+      <DropdownMenuTrigger
+        title={label()}
+        aria-label={label()}
+        class={cn(
+          "flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          active() && "bg-primary/10 text-primary hover:text-primary",
+          props.class,
+        )}
+      >
+        <Timer class="size-4" aria-hidden="true" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuLabel>
+          {active()
+            ? t("player.sleepTimerRemaining", { time: formatTime(remaining()) })
+            : t("player.sleepTimer")}
+        </DropdownMenuLabel>
+        <For each={[15, 30, 45, 60]}>
+          {(minutes) => (
+            <DropdownMenuItem onSelect={() => player.startSleepTimer(minutes)}>
+              {t("player.sleepTimerMinutes", { minutes })}
+            </DropdownMenuItem>
+          )}
+        </For>
+        <Show when={active()}>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={player.cancelSleepTimer}>
+            {t("player.sleepTimerCancel")}
+          </DropdownMenuItem>
+        </Show>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export function PlayerBar(props: {
   floating?: boolean;
   ref?: (element: HTMLDivElement) => void;
@@ -150,8 +212,7 @@ export function PlayerBar(props: {
           : "glass-bar border-t border-border/60 bg-card/50 backdrop-blur",
       )}
     >
-      {/* Phones: cover, title, artist and play/pause, with a thin progress
-          line on the bottom edge. Tapping it opens the full screen player. */}
+      {/* Phones: tapping the track opens the full screen player. */}
       <div class="relative overflow-hidden rounded-[inherit] md:hidden">
         <div class="flex items-center gap-3 px-3 py-2">
           <button
@@ -183,6 +244,7 @@ export function PlayerBar(props: {
               </p>
             </div>
           </button>
+          <SleepTimerControl class="size-11" />
           <button
             type="button"
             onClick={player.toggle}
@@ -379,6 +441,7 @@ export function PlayerBar(props: {
                 class={cn("size-4", player.radioLoading() && "animate-pulse")}
               />
             </ControlButton>
+            <SleepTimerControl />
           </div>
 
           <div class="player-progress flex w-full items-center gap-2">
