@@ -148,7 +148,7 @@ export interface PlayerContextValue {
   play: () => void;
   pause: () => void;
   sleepDeadline: Accessor<number | null>;
-  startSleepTimer: (minutes: number) => void;
+  startSleepTimerAt: (deadline: number) => void;
   cancelSleepTimer: () => void;
   stop: () => void;
   next: () => void;
@@ -867,8 +867,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     }
   }
 
-  function startSleepTimer(minutes: number) {
-    setSleepDeadline(Date.now() + minutes * 60_000);
+  function startSleepTimerAt(deadline: number) {
+    setSleepDeadline(deadline);
     reconcileSleepTimer();
   }
 
@@ -1598,7 +1598,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     play,
     pause,
     sleepDeadline,
-    startSleepTimer,
+    startSleepTimerAt,
     cancelSleepTimer,
     stop,
     next,

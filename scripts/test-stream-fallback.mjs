@@ -158,9 +158,9 @@ await test("Sleep timer replaces or cancels the deadline and pauses at expiry wi
   p.audio.dispatchEvent(new Event("playing"));
   mock.timers.enable({ apis: ["Date", "setTimeout"], now: 0 });
 
-  p.controls.startSleepTimer(15);
+  p.controls.startSleepTimerAt(Date.now() + 15 * 60_000);
   mock.timers.tick(10 * 60_000);
-  p.controls.startSleepTimer(30);
+  p.controls.startSleepTimerAt(40 * 60_000);
   p.controls.next();
   assert.equal(p.controls.sleepDeadline(), 40 * 60_000, "changing tracks keeps the replacement deadline");
   p.audio.metadata();
@@ -173,7 +173,7 @@ await test("Sleep timer replaces or cancels the deadline and pauses at expiry wi
   assert.equal(p.controls.state.playing, true, "the canceled deadline does not pause");
   assert.equal(p.controls.sleepDeadline(), null);
 
-  p.controls.startSleepTimer(15);
+  p.controls.startSleepTimerAt(Date.now() + 15 * 60_000);
   const queue = p.controls.state.queue;
   mock.timers.tick(15 * 60_000);
   assert.equal(p.controls.state.playing, false);
@@ -187,7 +187,7 @@ await test("Sleep timer pauses a native player when visibility returns after a m
   const p = await player({ native: true });
   const pause = mock.method(p.imports["~/lib/android-player"], "nativePause", () => {});
   mock.timers.enable({ apis: ["Date", "setTimeout"], now: 0 });
-  p.controls.startSleepTimer(15);
+  p.controls.startSleepTimerAt(Date.now() + 15 * 60_000);
   mock.timers.setTime(16 * 60_000);
   const previousDocument = globalThis.document;
   globalThis.document = p.document;
