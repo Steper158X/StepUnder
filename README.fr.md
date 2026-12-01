@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Votre musique, votre serveur.</strong><br />
-  Un lecteur de bureau rapide et respectueux de la vie privée pour Navidrome et les serveurs compatibles Subsonic.
+  Un lecteur rapide et privé pour Navidrome et les serveurs compatibles Subsonic,
+  sur Windows, Linux et Android.
 </p>
 
 <p align="center">
@@ -20,37 +21,42 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Steper158X/StepUnder/releases/latest"><strong>⬇️ Télécharger la dernière version</strong></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home-fr.png" alt="Écran d'accueil de StepUnder" width="100%" />
 </p>
 
-StepUnder se connecte au serveur de musique que vous utilisez déjà et le
-transforme en une expérience d'écoute soignée sur ordinateur — sans compte cloud,
-sans télémétrie et sans envoi de fichiers. Tout reste entre vous et votre serveur.
+StepUnder se connecte au serveur musical que vous utilisez déjà et en fait une expérience
+d'écoute soignée sur ordinateur comme sur téléphone. Pas de compte cloud, pas de
+télémétrie, aucun envoi de données : tout reste entre vous et votre serveur.
 
 > [!NOTE]
 > StepUnder est en développement actif (v0.3.x). Les fonctionnalités et l'interface peuvent encore évoluer.
 
 ## Sommaire
 
-- [Points forts](#points-forts)
+- [Pourquoi StepUnder](#pourquoi-stepunder)
 - [Captures](#captures)
 - [Fonctionnalités](#fonctionnalités)
 - [Raccourcis clavier](#raccourcis-clavier)
 - [Installation](#installation)
+- [Compiler depuis les sources](#compiler-depuis-les-sources)
 - [Licence](#licence)
 
-## Points forts
+## Pourquoi StepUnder
 
-|                                   |                                                                                      |
-| --------------------------------- | ------------------------------------------------------------------------------------ |
-| 🎵 **Votre propre serveur**       | Navidrome et tout serveur Subsonic / OpenSubsonic — passez de l'un à l'autre à volonté. |
-| ⬇️ **Téléchargements**            | Enregistrez titres, albums et playlists sur votre ordinateur et écoutez-les hors ligne. |
-| 📻 **Radio de titre**             | Lancez une radio infinie de titres similaires à partir de n'importe quel morceau.    |
-| 📝 **Éditeur de playlists complet** | Créez, modifiez, réordonnez par glisser-déposer, ajoutez vos pochettes, publiques ou privées. |
-| 🎚️ **Deux moteurs audio**         | Lecteur web intégré ou moteur **MPV** fourni pour davantage de formats.              |
-| 🎨 **À votre image**              | Thème sombre / clair / système, 7 couleurs d'accent, interface en 7 langues.         |
-| 🔄 **Mises à jour automatiques**  | Mises à jour signées dans l'application, directement depuis GitHub Releases.         |
-| 🔒 **Privé par conception**       | Mots de passe dans le coffre d'identifiants du système. Pas de backend, pas d'analyses, pas de télémétrie. |
+|                                    |                                                                                          |
+| ---------------------------------- | ---------------------------------------------------------------------------------------- |
+| 🎵 **Votre propre serveur**        | Navidrome et tout serveur Subsonic / OpenSubsonic ; enregistrez-en plusieurs et passez de l'un à l'autre. |
+| ⬇️ **Téléchargements hors ligne**  | Enregistrez titres, albums et playlists et continuez à les écouter sans connexion.       |
+| 📻 **Radio du titre**              | Lancez une radio sans fin de titres similaires à partir de n'importe quel morceau.       |
+| 🌙 **Minuterie de mise en veille** | Mettez en pause après 15 à 60 minutes ou à une heure précise.                            |
+| 📝 **Éditeur de playlists complet** | Créez, modifiez, réordonnez par glisser-déposer, pochettes personnalisées, publiques ou privées. |
+| 🎚️ **Deux moteurs audio**          | Lecteur web intégré ou moteur **MPV** fourni, pour plus de formats (DSD compris).         |
+| 🎨 **À votre image**               | Thèmes, Liquid Glass, 7 couleurs d'accent, 4 polices, interface en 7 langues.            |
+| 🔒 **Privé par conception**        | Mots de passe dans le coffre d'identifiants du système. Pas de backend, ni d'analytique, ni de télémétrie. |
 
 ## Captures
 
@@ -91,152 +97,222 @@ sans télémétrie et sans envoi de fichiers. Tout reste entre vous et votre ser
 ### 📚 Bibliothèque
 
 - **Plusieurs serveurs** — enregistrez plusieurs serveurs et passez de l'un à l'autre à tout moment.
-- **Accueil** — derniers albums, écoutés récemment, sélection aléatoire et vos favoris.
-- **Albums** — parcourez, triez et continuez à défiler pour en charger davantage.
-  Les pages d'album s'illuminent d'une couleur tirée de la pochette, affichent le
-  nombre d'écoutes et séparent les albums multi-disques par disque.
-- **Notes et favoris** — notez titres et albums de 1 à 5 étoiles et ajoutez des
-  albums aux favoris depuis le menu contextuel, ou notez un album directement sur sa page.
-- **Artistes** — pages d'artiste avec image, albums et titres les plus écoutés.
-- **Genres** — parcourez tous les genres, filtrez à la frappe et lancez un genre entier en aléatoire.
-- **Favoris** — tous vos titres, albums et artistes favoris au même endroit.
-- **Recherche** — trouvez titres, albums et artistes pendant la saisie.
-- **Profil** — vos statistiques d'écoute depuis le serveur : écoutes totales,
-  albums et artistes préférés, titres les plus écoutés et historique récent.
-- **Partage** — clic droit sur un titre pour créer un lien public, avec date
-  d'expiration, description et autorisation de téléchargement facultatives
-  (nécessite d'activer le partage dans Navidrome avec `ND_ENABLESHARING=true`).
+- **Accueil** — albums les plus récents, écoutés récemment, sélection aléatoire et vos favoris.
+- **Albums** — parcourez et triez, en pages numérotées (← 1 2 3 … 15 16 →) ou en
+  défilement infini ; à choisir dans
+  **Paramètres → Apparence → Navigation des albums**.
+- **Pages d'album** — illuminées d'une couleur tirée de la pochette, avec le nombre
+  d'écoutes et les albums multi-disques séparés par disque.
+- **Artistes** — image, albums et titres les plus écoutés.
+- **Genres** — parcourez tous les genres, filtrez en tapant et lancez un genre entier
+  en aléatoire.
+- **Favoris** — tous vos titres, albums et artistes étoilés au même endroit.
+- **Notes** — notez titres et albums de 1 à 5 étoiles depuis le menu contextuel ou
+  directement sur la page de l'album.
+- **Recherche** — résultats pendant la saisie, avec un court aperçu des titres, albums
+  et artistes dans l'onglet *Tout* et une liste complète paginée dans chaque onglet.
+- **Profil** — écoutes totales, albums et artistes préférés, titres les plus écoutés et
+  historique récent de votre serveur.
+- **Partage** — clic droit sur un titre pour créer un lien public, avec expiration,
+  description et autorisation de téléchargement facultatives
+  (nécessite `ND_ENABLESHARING=true` dans Navidrome).
 
-### ⬇️ Téléchargements
+### ⬇️ Téléchargements et hors ligne
 
-- **Téléchargez tout** — clic droit sur un titre, ou téléchargez un album ou une playlist entière d'un coup.
-- **Écoute hors ligne** — les titres téléchargés sont lus depuis le fichier sur votre ordinateur au lieu d'être diffusés.
-- **Page des téléchargements** — tout ce qui est enregistré sur cet ordinateur et
-  ce qui est encore en cours, avec réessayer, annuler et supprimer.
-- **Télécharger les favoris** — téléchargez éventuellement un titre dès que vous l'ajoutez aux favoris.
-- **Vous choisissez le fichier** — conservez le fichier d'origine ou laissez le
-  serveur le convertir dans un format et un débit plus légers.
-- **Dossier et stockage** — choisissez le dossier de téléchargement et son
-  organisation, et voyez l'espace utilisé et l'espace libre sur le disque.
+- **Téléchargez tout** — un seul titre, ou un album ou une playlist entière d'un coup.
+- **Écoute hors ligne** — les titres téléchargés sont lus depuis le disque au lieu d'être
+  diffusés, et restent lisibles quand le serveur ou le réseau est injoignable.
+  Reconnectez-vous d'un clic une fois de retour en ligne.
+- **Page Téléchargements** — vos titres enregistrés et ceux en cours de téléchargement,
+  avec réessayer, annuler et supprimer.
+- **Télécharger les favoris** — option pour télécharger un titre dès que vous l'étoilez.
+- **Le fichier de votre choix** — gardez l'original, ou laissez le serveur le convertir
+  dans un format et un débit plus légers.
+- **Dossier et stockage** — choisissez le dossier et son organisation, et voyez l'espace
+  utilisé par les téléchargements et l'espace encore libre.
 
 ### 🎶 Playlists
 
 - **Créer et modifier** — nom, description et visibilité publique / privée.
-- **Pochettes personnalisées** — importez une pochette JPEG, PNG, WebP ou GIF (nécessite Navidrome 0.61+).
-- **Ajout depuis n'importe où** — clic droit sur n'importe quel titre puis
-  *Ajouter à la playlist*, avec un filtre rapide pour trouver la bonne.
-- **Glisser pour réordonner** — réorganisez les titres et retirez ceux dont vous ne voulez pas.
-- **Supprimez** les playlists dont vous n'avez plus besoin.
+- **Pochettes personnalisées** — importez une pochette JPEG, PNG, WebP ou GIF
+  (nécessite Navidrome 0.61+).
+- **Ajoutez depuis n'importe où** — clic droit sur un titre → *Ajouter à la playlist*,
+  avec un filtre rapide pour trouver la bonne.
+- **Glissez pour réordonner**, retirez des titres ou supprimez les playlists inutiles.
 
 ### ▶️ Lecture
 
 - **File d'attente** — lire maintenant, lire ensuite, ajouter à la file, retirer ou vider.
-- **Commandes** — aléatoire, répétition (non / tout / un), avance, volume et sourdine.
-- **Radio de titre** — créez une file de titres similaires à partir de n'importe quel morceau.
-- **Reprenez où vous en étiez** — la file, le titre en cours et la position sont restaurés pour chaque serveur.
-- **Lecture en cours** — une vue plein écran avec grande pochette et visionneuse de pochettes.
-- **Paroles** — paroles depuis votre serveur, avec défilement automatique lorsqu'elles
-  sont synchronisées. Vous pouvez flouter les lignes autour de celle qui est chantée,
-  afficher la lecture phonétique du japonais, du coréen et du chinois, ou garder les
-  paroles à côté de la file d'attente.
-- **Infos sur le titre** — titre, album, genre, format, débit, fréquence
-  d'échantillonnage, profondeur de bits, canaux, taille, nombre d'écoutes, chemin, etc.
-- **Deux moteurs de lecture** — lecteur web intégré, ou MPV pour davantage de formats.
-- **Sortie audio** — choisissez l'enceinte ou le casque à utiliser.
-- **Qualité du streaming** — fichier d'origine, ou transcodage en MP3 / AAC / Opus / FLAC
+- **Commandes** — aléatoire, répétition (désactivée / toutes / une), avance, volume et
+  sourdine.
+- **Radio du titre** — créez une file de titres similaires à partir de n'importe quel morceau.
+- **Minuterie de mise en veille** — minuteries rapides de 15, 30, 45 ou 60 minutes, ou une
+  heure précise (par ex. 23 h 30) pour mettre en pause. Le temps restant s'affiche dans le
+  lecteur.
+- **Reprenez là où vous en étiez** — file d'attente, titre en cours et position sont
+  restaurés pour chaque serveur.
+- **Lecture en cours** — vue plein écran avec grande pochette et visionneuse ; sur
+  téléphone, glissez vers le bas pour fermer.
+- **Paroles** — paroles de votre serveur, défilement automatique quand elles sont
+  synchronisées. Floutez éventuellement les lignes autour de la ligne chantée, affichez la
+  lecture phonétique pour le japonais, le coréen et le chinois, ou gardez les paroles à
+  côté de la file.
+- **Infos du titre** — format, débit, fréquence d'échantillonnage, profondeur de bits,
+  canaux, taille, nombre d'écoutes, chemin et plus.
+- **Deux moteurs de lecture** — lecteur web intégré ou MPV pour plus de formats.
+- **Qualité de streaming** — fichier original, ou transcodage en MP3 / AAC / Opus / FLAC
   avec plafond de débit facultatif.
-- **Scrobbling** — signalez les écoutes à votre serveur, ou désactivez-le.
-- **Discord Rich Presence** — affichez éventuellement ce que vous écoutez.
+- **Sortie audio** — choisissez l'enceinte ou le casque à utiliser.
+- **Scrobbling** — envoyez vos écoutes au serveur, ou désactivez-le.
+- **Discord Rich Presence** — affichez si vous le souhaitez ce que vous écoutez.
 
-### 🖥️ Expérience de bureau
+<details>
+<summary><b>Lecture DSD (DSF / DFF)</b></summary>
 
-- **Barre de titre personnalisée** avec une fenêtre épurée et d'aspect natif.
-- **Instance unique** — relancer l'application met au premier plan la fenêtre déjà ouverte.
-- **Mélangeur de volume propre** — apparaît comme une seule entrée *StepUnder* dans le mélangeur de volume de Windows.
-- **Mises à jour automatiques** — vérification au démarrage ou manuelle, avec notes de version et progression du téléchargement.
-- **Cache des pochettes** — les pochettes sont enregistrées sur le disque et se
-  chargent instantanément, même après un redémarrage. Définissez la taille maximale
-  et la fréquence de rafraîchissement, ou videz le cache dans **Paramètres → Cache**.
-- **Économe en mémoire** — les pages se chargent seulement à l'ouverture, les longues
-  listes et la file d'attente n'affichent que les lignes visibles, et sous Windows
-  l'application libère de la mémoire en arrière-plan.
+Les lecteurs web et Android demandent du FLAC au serveur pour lire les titres DSF et DFF.
+Cette demande n'applique pas le plafond de débit de StepUnder. Votre serveur doit prendre
+en charge le transcodage FLAC, et c'est lui qui fixe la fréquence d'échantillonnage et la
+profondeur de bits. Si la fréquence est trop élevée pour votre appareil, utilisez un
+profil serveur qui produit du FLAC 24 bits à 88,2 kHz. Sur Android, téléchargez la version
+FLAC pour l'écoute hors ligne. Le moteur MPV diffuse les fichiers DSD tels quels, sans
+demander de conversion au serveur.
+
+</details>
 
 ### 🎨 Personnalisation
 
-- **Langues** — anglais, thaï, chinois simplifié, espagnol, portugais, allemand et français, modifiables à tout moment.
+- **Langues** — anglais, thaï, chinois simplifié, espagnol, portugais, allemand et
+  français, modifiables à tout moment.
 - **Thèmes** — sombre, clair ou selon le système.
-- **Liquid Glass** — panneaux en verre translucide avec flou réglable ; sous
-  Windows, la fenêtre elle-même peut être transparente (Acrylic ou Mica).
-- **Disposition du lecteur** — barre de lecture fixée en bas ou flottant au-dessus du contenu.
+- **Liquid Glass** — panneaux de verre translucides avec flou et luminosité réglables ;
+  sous Windows, la fenêtre elle-même peut être transparente (Acrylic ou Mica).
 - **Couleurs d'accent** — violet, bleu, sarcelle, vert, orange, rouge ou rose.
-- **Polices** — police du système ou Sarabun pour un beau texte thaï.
+- **Polices** — police système, **Inter**, **Prompt** ou **Sarabun**, toutes avec une
+  bonne prise en charge du thaï.
+- **Coins des pochettes** — pochettes arrondies ou carrées.
+- **Disposition du lecteur** — barre ancrée en bas ou flottante au-dessus du contenu.
+
+### 🖥️ Expérience de bureau
+
+- **Barre de titre personnalisée** pour une fenêtre épurée à l'allure native.
+- **Instance unique** — relancer l'app ramène la fenêtre déjà ouverte au premier plan.
+- **Mélangeur de volume propre** — une seule entrée *StepUnder* dans le mélangeur de
+  volume de Windows.
+- **Mises à jour automatiques** — mises à jour signées depuis GitHub Releases, avec notes
+  de version et progression du téléchargement.
+- **Cache des pochettes** — les pochettes sont conservées sur le disque et s'affichent
+  instantanément, même après un redémarrage. Réglez la taille maximale et la fréquence de
+  rafraîchissement, ou videz le cache dans **Paramètres → Cache**.
+- **Léger en mémoire** — les pages ne se chargent qu'à l'ouverture, les longues listes
+  n'affichent que les lignes visibles et, sous Windows, l'app libère de la mémoire en
+  arrière-plan.
+
+### 📱 Android
+
+- Une interface mobile pensée pour le tactile, avec la même bibliothèque et les mêmes
+  réglages.
+- Continue de jouer en arrière-plan, avec les commandes dans la notification.
+- Choisissez la sortie audio : haut-parleur, Bluetooth, filaire ou USB.
+- Vérifie les nouvelles versions sur GitHub et ouvre le nouvel APK pour l'installer
+  par-dessus l'ancien.
 
 ### 🔒 Confidentialité et sécurité
 
-- Les mots de passe sont enregistrés dans le coffre d'identifiants de votre système d'exploitation, jamais dans un fichier de paramètres en clair.
-- Votre musique et votre compte restent sur votre serveur. StepUnder n'a ni backend, ni analyses, ni télémétrie.
+- Les mots de passe sont stockés dans le coffre d'identifiants du système, jamais dans un
+  fichier de réglages en clair.
+- Votre musique et votre compte restent sur votre serveur. StepUnder n'a ni backend, ni
+  analytique, ni télémétrie.
 
 ## Raccourcis clavier
 
-| Touche               | Action                          |
-| -------------------- | ------------------------------- |
-| `Space`              | Lecture / pause                 |
-| `←` / `→`            | Reculer / avancer               |
-| `↑` / `↓`            | Monter / baisser le volume      |
-| `Shift` + `←` / `→`  | Titre précédent / suivant       |
-| `Esc`                | Fermer la vue plein écran       |
+| Touche              | Action                         |
+| ------------------- | ------------------------------ |
+| `Space`             | Lecture / pause                |
+| `←` / `→`           | Reculer / avancer              |
+| `↑` / `↓`           | Monter / baisser le volume     |
+| `Shift` + `←` / `→` | Titre précédent / suivant      |
+| `Esc`               | Fermer la vue plein écran      |
 
 ## Installation
 
-1. Téléchargez le dernier programme d'installation depuis la
-   [**page Releases**](https://github.com/Steper158X/StepUnder/releases/latest).
-2. Lancez l'installation puis ouvrez **StepUnder**.
-3. Saisissez l'URL de votre serveur, votre nom d'utilisateur et votre mot de passe — et c'est parti.
+Téléchargez le fichier pour votre plateforme depuis la
+[**page Releases**](https://github.com/Steper158X/StepUnder/releases/latest),
+puis saisissez l'URL de votre serveur, votre nom d'utilisateur et votre mot de passe pour
+commencer à écouter.
 
-Ensuite, StepUnder se met à jour automatiquement.
+| Plateforme                  | Fichier                                           |
+| --------------------------- | ------------------------------------------------- |
+| Windows                     | `StepUnder_<version>_x64-setup.exe` (ou `.msi`)   |
+| Linux (Debian/Ubuntu)       | `StepUnder_<version>_amd64.deb`                   |
+| Linux (toute distribution)  | `StepUnder_<version>_amd64.AppImage`              |
+| Android                     | `StepUnder_<version>_android.apk`                 |
 
-### Android
+Ensuite, StepUnder se met à jour tout seul.
 
-Téléchargez `StepUnder_<version>_android.apk` depuis la
-[**page Releases**](https://github.com/Steper158X/StepUnder/releases/latest)
-et ouvrez-le sur votre téléphone pour l'installer (autorisez l'installation depuis
-votre navigateur ou gestionnaire de fichiers si Android le demande). L'application
-Android dispose d'une mise en page pour téléphone, continue de jouer en arrière-plan
-avec des commandes dans la notification et vous permet de choisir la sortie audio
-(haut-parleur, Bluetooth, filaire ou USB). L'application recherche les nouvelles
-versions sur GitHub au démarrage (ou depuis **Paramètres → À propos**) et ouvre le
-nouvel APK pour que vous l'installiez par-dessus l'ancien.
+### Windows
 
-### Linux (Ubuntu, Pop!_OS)
+Lancez l'installateur puis ouvrez **StepUnder**. MPV est inclus : rien d'autre à installer.
 
-Les versions ciblent Ubuntu 22.04 / Pop!_OS 22.04 et plus récents (x86_64).
+### Linux
 
-- **.deb** (recommandé) : téléchargez `StepUnder_<version>_amd64.deb`, puis
+Compilé pour Ubuntu 22.04 / Pop!_OS 22.04 et versions ultérieures (x86_64).
+
+- **.deb** (recommandé) :
 
   ```bash
   sudo apt install ./StepUnder_*_amd64.deb
   ```
 
-- **AppImage** : téléchargez `StepUnder_<version>_amd64.AppImage`, rendez-le
-  exécutable (`chmod +x StepUnder_*.AppImage`) et lancez-le. L'AppImage se met à
-  jour depuis **Paramètres → Mises à jour**.
+- **AppImage** : rendez-le exécutable et lancez-le. Il se met à jour tout seul via
+  **Paramètres → Mises à jour**.
 
-Le lecteur MPV fonctionne immédiatement : le `.deb` installe libmpv comme
-dépendance et l'AppImage embarque sa propre copie. Les mots de passe enregistrés
-vont dans GNOME Keyring. Les effets de fenêtre Mica/Acrylic sont réservés à
-Windows. Avec le pilote propriétaire NVIDIA, StepUnder définit
-`WEBKIT_DISABLE_DMABUF_RENDERER=1` pour vous. Si la fenêtre s'ouvre toujours vide,
-lancez-la avec `WEBKIT_DISABLE_DMABUF_RENDERER=1` (ou aussi
-`WEBKIT_DISABLE_COMPOSITING_MODE=1`).
+  ```bash
+  chmod +x StepUnder_*.AppImage && ./StepUnder_*.AppImage
+  ```
 
-### Compiler depuis les sources sous Linux
+MPV fonctionne immédiatement : le `.deb` installe libmpv comme dépendance et l'AppImage
+embarque sa propre copie. Les mots de passe enregistrés vont dans GNOME Keyring. Les
+effets Mica/Acrylic sont réservés à Windows.
+
+<details>
+<summary><b>Fenêtre vide avec NVIDIA ?</b></summary>
+
+Avec le pilote propriétaire NVIDIA, StepUnder définit
+`WEBKIT_DISABLE_DMABUF_RENDERER=1` pour vous. Si la fenêtre reste vide, lancez-la avec
+`WEBKIT_DISABLE_DMABUF_RENDERER=1` (et, si besoin, `WEBKIT_DISABLE_COMPOSITING_MODE=1`).
+
+</details>
+
+### Android
+
+Téléchargez le `.apk` sur votre téléphone et ouvrez-le pour l'installer (autorisez les
+installations depuis votre navigateur ou gestionnaire de fichiers si Android le demande).
+Les mises à jour sont vérifiées au démarrage ou depuis **Paramètres → À propos**.
+
+## Compiler depuis les sources
+
+Il vous faut [Bun](https://bun.sh/) et une [toolchain Rust](https://rustup.rs/).
+
+```bash
+bun install
+bun run tauri dev     # lancer en mode développement
+bun run tauri build   # générer un installateur
+```
+
+Autres scripts utiles :
+
+| Commande             | Rôle                                                   |
+| -------------------- | ------------------------------------------------------ |
+| `bun run typecheck`  | Vérifie les types du frontend                          |
+| `bun run test`       | Lance les tests de lecture, téléchargement et minuterie |
+| `bun run mpv:fetch`  | Télécharge libmpv pour Windows dans resources          |
+
+Sous Linux, installez d'abord les bibliothèques système :
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev pkg-config patchelf build-essential
 ```
 
-Puis `bun install` et `bun run tauri build` (ou `bun run tauri dev`).
-
 ## Licence
 
-Distribué sous la [licence MIT](LICENSE).
+Publié sous [licence MIT](LICENSE).

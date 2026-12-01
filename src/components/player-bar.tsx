@@ -359,7 +359,6 @@ export function PlayerBar(props: {
               </p>
             </div>
           </button>
-          <SleepTimerControl class="size-11" />
           <button
             type="button"
             onClick={player.toggle}
@@ -374,6 +373,7 @@ export function PlayerBar(props: {
               <Pause class="size-4 fill-current" />
             </Show>
           </button>
+          <SleepTimerControl class="size-11" />
         </div>
         <div
           aria-hidden="true"
@@ -556,7 +556,6 @@ export function PlayerBar(props: {
                 class={cn("size-4", player.radioLoading() && "animate-pulse")}
               />
             </ControlButton>
-            <SleepTimerControl />
           </div>
 
           <div class="player-progress flex w-full items-center gap-2">
@@ -583,25 +582,6 @@ export function PlayerBar(props: {
         </div>
 
         <div class="col-start-2 row-start-1 flex items-center justify-end gap-0.5 md:col-start-auto md:row-start-auto md:gap-1.5">
-          <div class="hidden items-center gap-1.5 md:flex">
-            <ControlButton
-              label={t(player.state.muted ? "action.unmute" : "action.mute")}
-              onClick={player.toggleMute}
-            >
-              {(() => {
-                const Icon = volumeIcon();
-                return <Icon class="size-4" />;
-              })()}
-            </ControlButton>
-            <Slider
-              value={player.state.muted ? 0 : player.state.volume * 100}
-              max={100}
-              step={1}
-              class="w-24"
-              ariaLabel={t("action.volume")}
-              onValueChange={(value) => player.setVolume(value / 100)}
-            />
-          </div>
           <ControlButton
             label={t("player.lyrics")}
             active={player.lyricsOpen() && player.nowPlayingOpen()}
@@ -631,6 +611,26 @@ export function PlayerBar(props: {
               </span>
             </Show>
           </ControlButton>
+          <SleepTimerControl />
+          <div class="flex min-w-0 items-center gap-1.5">
+            <ControlButton
+              label={t(player.state.muted ? "action.unmute" : "action.mute")}
+              onClick={player.toggleMute}
+            >
+              {(() => {
+                const Icon = volumeIcon();
+                return <Icon class="size-4" />;
+              })()}
+            </ControlButton>
+            <Slider
+              value={player.state.muted ? 0 : player.state.volume * 100}
+              max={100}
+              step={1}
+              class="w-24 min-w-8"
+              ariaLabel={t("action.volume")}
+              onValueChange={(value) => player.setVolume(value / 100)}
+            />
+          </div>
         </div>
       </div>
     </div>

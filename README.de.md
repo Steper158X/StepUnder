@@ -6,7 +6,8 @@
 
 <p align="center">
   <strong>Deine Musik, dein Server.</strong><br />
-  Ein schneller, privater Desktop-Player für Navidrome und Subsonic-kompatible Server.
+  Ein schneller, privater Player für Navidrome und Subsonic-kompatible Server –
+  für Windows, Linux und Android.
 </p>
 
 <p align="center">
@@ -20,56 +21,61 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Steper158X/StepUnder/releases/latest"><strong>⬇️ Neueste Version herunterladen</strong></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home-de.png" alt="StepUnder-Startseite" width="100%" />
 </p>
 
-StepUnder verbindet sich mit dem Musikserver, den du bereits betreibst, und macht
-daraus ein ausgefeiltes Hörerlebnis auf dem Desktop — ohne Cloud-Konto, ohne
-Telemetrie und ohne Uploads. Alles bleibt zwischen dir und deinem Server.
+StepUnder verbindet sich mit dem Musikserver, den du bereits betreibst, und macht daraus
+ein durchdachtes Hörerlebnis auf Computer und Smartphone. Kein Cloud-Konto, keine
+Telemetrie, keine Uploads – alles bleibt zwischen dir und deinem Server.
 
 > [!NOTE]
-> StepUnder wird aktiv entwickelt (v0.3.x). Funktionen und Oberfläche können sich noch ändern.
+> StepUnder befindet sich in aktiver Entwicklung (v0.3.x). Funktionen und Oberfläche können sich noch ändern.
 
 ## Inhalt
 
-- [Highlights](#highlights)
+- [Warum StepUnder](#warum-stepunder)
 - [Screenshots](#screenshots)
 - [Funktionen](#funktionen)
 - [Tastenkürzel](#tastenkürzel)
 - [Installation](#installation)
+- [Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)
 - [Lizenz](#lizenz)
 
-## Highlights
+## Warum StepUnder
 
-|                                |                                                                                     |
-| ------------------------------ | ----------------------------------------------------------------------------------- |
-| 🎵 **Dein eigener Server**     | Navidrome und jeder Subsonic- / OpenSubsonic-Server — wechsle beliebig zwischen mehreren. |
-| ⬇️ **Downloads**               | Speichere Songs, Alben und Playlists auf deinem Computer und höre sie offline.     |
-| 📻 **Song-Radio**              | Starte aus jedem Titel ein endloses Radio mit ähnlichen Songs.                     |
-| 📝 **Vollwertiger Playlist-Editor** | Erstellen, bearbeiten, per Drag & Drop sortieren, eigene Cover, öffentlich oder privat. |
-| 🎚️ **Zwei Audio-Engines**      | Integrierter Web-Player oder die mitgelieferte **MPV**-Engine für mehr Formate.    |
-| 🎨 **Ganz nach deinem Geschmack** | Dunkles / helles / System-Theme, 7 Akzentfarben, Oberfläche in 7 Sprachen.      |
-| 🔄 **Automatische Updates**    | Signierte In-App-Updates direkt aus GitHub Releases.                               |
-| 🔒 **Privat by Design**        | Passwörter im Anmeldeinformationsspeicher des Systems. Kein Backend, keine Analysen, keine Telemetrie. |
+|                                |                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------- |
+| 🎵 **Dein eigener Server**     | Navidrome und jeder Subsonic- / OpenSubsonic-Server – mehrere speichern und jederzeit wechseln. |
+| ⬇️ **Offline-Downloads**       | Songs, Alben und Playlists speichern und ohne Verbindung weiterhören.                    |
+| 📻 **Song-Radio**              | Aus jedem Titel ein endloses Radio mit ähnlichen Songs starten.                          |
+| 🌙 **Sleep-Timer**             | Nach 15–60 Minuten oder zu einer bestimmten Uhrzeit pausieren.                           |
+| 📝 **Vollständiger Playlist-Editor** | Erstellen, bearbeiten, per Ziehen sortieren, eigene Cover, öffentlich oder privat. |
+| 🎚️ **Zwei Audio-Engines**      | Integrierter Web-Player oder die mitgelieferte **MPV**-Engine für mehr Formate (inkl. DSD). |
+| 🎨 **Ganz nach deinem Geschmack** | Themes, Liquid Glass, 7 Akzentfarben, 4 Schriftarten, Oberfläche in 7 Sprachen.       |
+| 🔒 **Privat von Grund auf**    | Passwörter im Anmeldedatenspeicher des Systems. Kein Backend, keine Analyse, keine Telemetrie. |
 
 ## Screenshots
 
 <p align="center">
   <img src="docs/screenshots/now-playing-de.png" alt="Vollbild-Wiedergabe mit synchronisiertem Songtext" width="100%" />
-  <br /><sub><b>Wiedergabe</b> — Cover im Vollbild mit synchronisiertem Songtext</sub>
+  <br /><sub><b>Wiedergabe</b> – Vollbild-Cover mit synchronisiertem Songtext</sub>
 </p>
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/album.png" alt="Albumseite" /><p align="center"><sub><b>Album</b></sub></p></td>
-    <td width="50%"><img src="docs/screenshots/playlist.png" alt="Playlist-Seite" /><p align="center"><sub><b>Playlist</b> — per Ziehen sortieren</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/playlist.png" alt="Playlist-Seite" /><p align="center"><sub><b>Playlist</b> – per Ziehen sortieren</sub></p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/artist.png" alt="Künstlerseite" /><p align="center"><sub><b>Künstler</b></sub></p></td>
     <td width="50%"><img src="docs/screenshots/genres.png" alt="Genre-Seite" /><p align="center"><sub><b>Genres</b></sub></p></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/profile.png" alt="Profil mit Hörstatistiken" /><p align="center"><sub><b>Profil</b> — Hörstatistiken von deinem Server</sub></p></td>
+    <td colspan="2"><img src="docs/screenshots/profile.png" alt="Profil mit Hörstatistiken" /><p align="center"><sub><b>Profil</b> – Hörstatistiken von deinem Server</sub></p></td>
   </tr>
 </table>
 
@@ -80,7 +86,7 @@ Telemetrie und ohne Uploads. Alles bleibt zwischen dir und deinem Server.
     <td width="33%"><img src="docs/screenshots/mobile-now-playing.png" alt="Wiedergabe auf Android" /></td>
   </tr>
   <tr>
-    <td colspan="3"><p align="center"><sub><b>Android</b> — dieselbe Bibliothek, gemacht für dein Smartphone</sub></p></td>
+    <td colspan="3"><p align="center"><sub><b>Android</b> – dieselbe Bibliothek, gemacht für dein Smartphone</sub></p></td>
   </tr>
 </table>
 
@@ -90,152 +96,221 @@ Telemetrie und ohne Uploads. Alles bleibt zwischen dir und deinem Server.
 
 ### 📚 Bibliothek
 
-- **Mehrere Server** — speichere mehrere Server und wechsle jederzeit zwischen ihnen.
-- **Startseite** — neueste Alben, zuletzt gehört, Zufallsauswahl und deine Favoriten.
-- **Alben** — durchsuchen, sortieren und weiterscrollen, um mehr zu laden.
-  Albumseiten leuchten in einer Farbe aus dem Cover, zeigen die Wiedergabezahl
-  und trennen Alben mit mehreren CDs nach Disc.
-- **Bewertungen & Favoriten** — bewerte Songs und Alben mit 1 bis 5 Sternen und
-  markiere Alben über das Kontextmenü, oder bewerte ein Album direkt auf seiner Seite.
-- **Künstler** — Künstlerseiten mit Bild, Alben und meistgehörten Songs.
-- **Genres** — alle Genres durchsuchen, beim Tippen filtern und ein ganzes Genre zufällig abspielen.
-- **Favoriten** — alle markierten Songs, Alben und Künstler an einem Ort.
-- **Suche** — Songs, Alben und Künstler finden, während du tippst.
-- **Profil** — deine Hörstatistiken vom Server: Gesamtwiedergaben, Top-Alben,
-  Top-Künstler, meistgehörte Songs und Verlauf.
-- **Teilen** — Rechtsklick auf einen Song erstellt einen öffentlichen Link, optional
-  mit Ablaufdatum, Beschreibung und Download-Erlaubnis
-  (Teilen muss in Navidrome mit `ND_ENABLESHARING=true` aktiviert sein).
+- **Mehrere Server** – mehrere Server speichern und jederzeit zwischen ihnen wechseln.
+- **Startseite** – neueste Alben, zuletzt gehört, Zufallsauswahl und deine Favoriten.
+- **Alben** – durchsuchen und sortieren, als nummerierte Seiten (← 1 2 3 … 15 16 →)
+  oder mit endlosem Scrollen; wählbar unter
+  **Einstellungen → Darstellung → Alben durchsuchen**.
+- **Albumseiten** – leuchten in einer Farbe aus dem Cover, zeigen die Wiedergabezahl und
+  trennen Mehr-CD-Alben nach CD.
+- **Künstler** – Bild, Alben und meistgespielte Songs.
+- **Genres** – alle Genres durchsuchen, beim Tippen filtern und ein ganzes Genre zufällig
+  abspielen.
+- **Favoriten** – alle markierten Songs, Alben und Künstler an einem Ort.
+- **Bewertungen** – Songs und Alben mit 1 bis 5 Sternen bewerten, über das Kontextmenü
+  oder direkt auf der Albumseite.
+- **Suche** – Ergebnisse schon beim Tippen, mit einer kurzen Vorschau von Songs, Alben
+  und Künstlern im Tab *Alle* und einer vollständigen, seitenweisen Liste in jedem Tab.
+- **Profil** – Gesamtwiedergaben, Top-Alben, Top-Künstler, meistgespielte Songs und
+  aktueller Verlauf von deinem Server.
+- **Teilen** – Rechtsklick auf einen Song erstellt einen öffentlichen Link, optional mit
+  Ablaufdatum, Beschreibung und Download-Erlaubnis
+  (erfordert `ND_ENABLESHARING=true` in Navidrome).
 
-### ⬇️ Downloads
+### ⬇️ Downloads & offline
 
-- **Alles herunterladen** — Rechtsklick auf einen Song, oder ein ganzes Album bzw. eine Playlist auf einmal.
-- **Offline hören** — heruntergeladene Songs werden aus der Datei auf deinem Computer statt per Stream abgespielt.
-- **Download-Seite** — alles, was auf diesem Computer gespeichert ist, und was
-  noch lädt, mit Wiederholen, Abbrechen und Entfernen.
-- **Favoriten herunterladen** — lade einen Song optional herunter, sobald du ihn markierst.
-- **Du wählst die Datei** — behalte die Originaldatei oder lass den Server sie in
-  ein kleineres Format und eine niedrigere Bitrate umwandeln.
-- **Ordner & Speicher** — wähle den Download-Ordner und seine Struktur, und sieh,
-  wie viel Platz die Downloads belegen und wie viel auf dem Laufwerk frei ist.
+- **Alles herunterladen** – einen einzelnen Song oder ein ganzes Album bzw. eine ganze
+  Playlist auf einmal.
+- **Offline hören** – heruntergeladene Songs werden von der Festplatte statt per Stream
+  abgespielt und funktionieren auch, wenn Server oder Netzwerk nicht erreichbar sind.
+  Sobald du wieder online bist, mit einem Klick neu verbinden.
+- **Download-Seite** – deine gespeicherten Titel und laufende Downloads, mit erneut
+  versuchen, abbrechen und entfernen.
+- **Favoriten herunterladen** – optional einen Song herunterladen, sobald du ihn markierst.
+- **Deine Wahl der Datei** – Original behalten oder vom Server in ein kleineres Format und
+  eine niedrigere Bitrate umwandeln lassen.
+- **Ordner & Speicher** – Ordner und Struktur wählen und sehen, wie viel Platz Downloads
+  belegen und wie viel noch frei ist.
 
 ### 🎶 Playlists
 
-- **Erstellen & bearbeiten** — Name, Beschreibung und Sichtbarkeit öffentlich / privat.
-- **Eigene Cover** — lade ein JPEG-, PNG-, WebP- oder GIF-Cover hoch (erfordert Navidrome 0.61+).
-- **Von überall hinzufügen** — Rechtsklick auf einen beliebigen Song und
-  *Zur Playlist hinzufügen* wählen, mit Schnellfilter für die richtige Playlist.
-- **Per Ziehen sortieren** — Songs neu anordnen und unerwünschte entfernen.
-- **Löschen** von Playlists, die du nicht mehr brauchst.
+- **Erstellen & bearbeiten** – Name, Beschreibung und Sichtbarkeit öffentlich / privat.
+- **Eigene Cover** – ein JPEG-, PNG-, WebP- oder GIF-Cover hochladen
+  (erfordert Navidrome 0.61+).
+- **Von überall hinzufügen** – Rechtsklick auf einen Song → *Zur Playlist hinzufügen*,
+  mit Schnellfilter zum Finden der richtigen Playlist.
+- **Per Ziehen sortieren**, Songs entfernen oder nicht mehr benötigte Playlists löschen.
 
 ### ▶️ Wiedergabe
 
-- **Warteschlange** — jetzt abspielen, als Nächstes abspielen, anhängen, entfernen oder leeren.
-- **Steuerung** — Zufall, Wiederholen (aus / alle / einer), Spulen, Lautstärke und Stummschaltung.
-- **Song-Radio** — erstelle aus jedem Song eine Warteschlange mit ähnlichen Titeln.
-- **Dort weitermachen, wo du aufgehört hast** — Warteschlange, aktueller Titel und Position werden pro Server wiederhergestellt.
-- **Wiedergabe** — eine Vollbildansicht mit großem Cover und Cover-Viewer.
-- **Songtexte** — Songtexte von deinem Server, die bei synchronisierten Texten
-  automatisch scrollen. Optional die Zeilen um die gesungene herum weichzeichnen,
+- **Warteschlange** – jetzt abspielen, als Nächstes abspielen, hinzufügen, entfernen
+  oder leeren.
+- **Steuerung** – Zufall, Wiederholen (aus / alle / einer), Spulen, Lautstärke und Stumm.
+- **Song-Radio** – aus jedem Song eine Warteschlange mit ähnlichen Titeln erstellen.
+- **Sleep-Timer** – Schnell-Timer mit 15, 30, 45 oder 60 Minuten oder eine genaue Uhrzeit
+  (z. B. 23:30) zum Pausieren. Die Restzeit wird im Player angezeigt.
+- **Dort weitermachen, wo du aufgehört hast** – Warteschlange, aktueller Titel und
+  Position werden pro Server wiederhergestellt.
+- **Wiedergabe** – Vollbildansicht mit großem Cover und Cover-Betrachter; auf dem
+  Smartphone zum Schließen nach unten wischen.
+- **Songtexte** – Songtexte von deinem Server, mit automatischem Scrollen bei
+  synchronisierten Texten. Optional die Zeilen um die aktuelle Zeile weichzeichnen,
   Lautschrift für Japanisch, Koreanisch und Chinesisch anzeigen oder den Text neben
   der Warteschlange behalten.
-- **Song-Info** — Titel, Album, Genre, Format, Bitrate, Abtastrate, Bittiefe,
-  Kanäle, Dateigröße, Wiedergabezahl, Pfad und mehr.
-- **Zwei Wiedergabe-Engines** — integrierter Web-Player oder MPV für mehr Formate.
-- **Audioausgabe** — wähle, welcher Lautsprecher oder Kopfhörer genutzt wird.
-- **Streaming-Qualität** — Originaldatei oder Transkodierung zu MP3 / AAC / Opus / FLAC
-  mit optionaler Bitrate-Grenze.
-- **Scrobbling** — Wiedergaben an deinen Server melden, oder ausschalten.
-- **Discord Rich Presence** — optional anzeigen, was du gerade hörst.
+- **Song-Infos** – Format, Bitrate, Abtastrate, Bittiefe, Kanäle, Dateigröße,
+  Wiedergabezahl, Pfad und mehr.
+- **Zwei Wiedergabe-Engines** – integrierter Web-Player oder MPV für mehr Formate.
+- **Streaming-Qualität** – Originaldatei oder Transkodierung zu MP3 / AAC / Opus / FLAC
+  mit optionaler Bitrate-Obergrenze.
+- **Audioausgabe** – wählen, welcher Lautsprecher oder Kopfhörer verwendet wird.
+- **Scrobbling** – Wiedergaben an deinen Server melden oder ausschalten.
+- **Discord Rich Presence** – optional anzeigen, was du gerade hörst.
+
+<details>
+<summary><b>DSD-Wiedergabe (DSF / DFF)</b></summary>
+
+Der Web- und der Android-Player fordern beim Abspielen von DSF- und DFF-Titeln FLAC vom
+Server an. Diese Anfrage ignoriert die Bitrate-Obergrenze von StepUnder. Dein Server muss
+FLAC-Transkodierung unterstützen und bestimmt Abtastrate und Bittiefe der Ausgabe. Ist die
+Abtastrate für dein Gerät zu hoch, verwende ein Serverprofil, das 24-Bit-FLAC mit
+88,2 kHz erzeugt. Lade auf Android die FLAC-Version für die Offline-Wiedergabe herunter.
+Die MPV-Engine streamt DSD-Dateien unverändert, ohne den Server um eine Umwandlung zu
+bitten.
+
+</details>
+
+### 🎨 Personalisierung
+
+- **Sprachen** – Englisch, Thai, vereinfachtes Chinesisch, Spanisch, Portugiesisch,
+  Deutsch und Französisch, jederzeit umschaltbar.
+- **Themes** – dunkel, hell oder wie das System.
+- **Liquid Glass** – durchscheinende Glas-Panels mit einstellbarer Unschärfe und
+  Helligkeit; unter Windows kann das Fenster selbst durchsichtig sein (Acrylic oder Mica).
+- **Akzentfarben** – Lila, Blau, Türkis, Grün, Orange, Rot oder Pink.
+- **Schriftarten** – Systemstandard, **Inter**, **Prompt** oder **Sarabun**, alle mit guter
+  Thai-Unterstützung.
+- **Cover-Ecken** – abgerundete oder eckige Cover.
+- **Player-Layout** – Player-Leiste unten andocken oder über dem Inhalt schweben lassen.
 
 ### 🖥️ Desktop-Erlebnis
 
 - **Eigene Titelleiste** mit einem aufgeräumten, nativ wirkenden Fenster.
-- **Einzelinstanz** — ein erneuter Start holt das bereits geöffnete Fenster nach vorne.
-- **Sauberer Lautstärkemixer** — erscheint als ein einziger *StepUnder*-Eintrag im Windows-Lautstärkemixer.
-- **Automatische Updates** — beim Start oder manuell prüfen, mit Versionshinweisen und Download-Fortschritt.
-- **Cover-Cache** — Cover werden auf der Festplatte gespeichert und laden sofort,
-  auch nach einem Neustart. Lege die maximale Größe und die Aktualisierungshäufigkeit
-  fest oder leere den Cache unter **Einstellungen → Cache**.
-- **Sparsam mit Speicher** — Seiten laden erst beim Öffnen, lange Listen und die
-  Warteschlange zeichnen nur die sichtbaren Zeilen, und unter Windows gibt die App
-  im Hintergrund Speicher frei.
+- **Einzelinstanz** – ein erneuter Start fokussiert das bereits offene Fenster.
+- **Aufgeräumter Lautstärkemixer** – ein einziger *StepUnder*-Eintrag im
+  Windows-Lautstärkemixer.
+- **Automatische Updates** – signierte In-App-Updates von GitHub Releases, mit
+  Versionshinweisen und Download-Fortschritt.
+- **Cover-Cache** – Cover werden auf der Festplatte gespeichert und laden sofort, auch
+  nach einem Neustart. Maximale Größe und Aktualisierungsintervall festlegen oder den
+  Cache unter **Einstellungen → Cache** leeren.
+- **Sparsam mit Speicher** – Seiten laden erst beim Öffnen, lange Listen zeichnen nur die
+  sichtbaren Zeilen, und unter Windows gibt die App im Hintergrund Speicher frei.
 
-### 🎨 Personalisierung
+### 📱 Android
 
-- **Sprachen** — Englisch, Thai, vereinfachtes Chinesisch, Spanisch, Portugiesisch, Deutsch und Französisch, jederzeit umschaltbar.
-- **Themes** — dunkel, hell oder wie das System.
-- **Liquid Glass** — durchscheinende Glas-Panels mit einstellbarer Unschärfe; unter
-  Windows kann das Fenster selbst durchsichtig sein (Acrylic oder Mica).
-- **Player-Layout** — Player-Leiste fest unten oder schwebend über dem Inhalt.
-- **Akzentfarben** — Lila, Blau, Türkis, Grün, Orange, Rot oder Pink.
-- **Schriftarten** — Systemschrift oder Sarabun für schönen thailändischen Text.
+- Ein Smartphone-Layout für die Touch-Bedienung, mit derselben Bibliothek und denselben
+  Einstellungen.
+- Spielt im Hintergrund weiter, mit Steuerung in der Benachrichtigung.
+- Audioausgabe wählen: Lautsprecher, Bluetooth, kabelgebunden oder USB.
+- Prüft GitHub auf neue Versionen und öffnet die neuere APK zur Installation über die alte.
 
 ### 🔒 Datenschutz & Sicherheit
 
-- Passwörter werden im Anmeldeinformationsspeicher deines Betriebssystems gespeichert, niemals in einer Klartext-Einstellungsdatei.
-- Deine Musik und dein Konto bleiben auf deinem Server. StepUnder hat kein Backend, keine Analysen und keine Telemetrie.
+- Passwörter werden im Anmeldedatenspeicher des Betriebssystems gespeichert, nie in einer
+  Einstellungsdatei im Klartext.
+- Deine Musik und dein Konto bleiben auf deinem Server. StepUnder hat kein Backend, keine
+  Analyse und keine Telemetrie.
 
 ## Tastenkürzel
 
-| Taste                | Aktion                         |
-| -------------------- | ------------------------------ |
-| `Space`              | Abspielen / Pause              |
-| `←` / `→`            | Zurück- / Vorspulen            |
-| `↑` / `↓`            | Lauter / leiser                |
-| `Shift` + `←` / `→`  | Vorheriger / nächster Titel    |
-| `Esc`                | Vollbildansicht schließen      |
+| Taste               | Aktion                         |
+| ------------------- | ------------------------------ |
+| `Space`             | Abspielen / Pause              |
+| `←` / `→`           | Zurück- / Vorspulen            |
+| `↑` / `↓`           | Lauter / leiser                |
+| `Shift` + `←` / `→` | Vorheriger / nächster Titel    |
+| `Esc`               | Vollbildansicht schließen      |
 
 ## Installation
 
-1. Lade das neueste Installationsprogramm von der
-   [**Releases-Seite**](https://github.com/Steper158X/StepUnder/releases/latest) herunter.
-2. Führe die Installation aus und starte **StepUnder**.
-3. Gib Server-URL, Benutzername und Passwort ein — und los geht's.
-
-Danach hält sich StepUnder automatisch auf dem neuesten Stand.
-
-### Android
-
-Lade `StepUnder_<version>_android.apk` von der
+Lade die Datei für deine Plattform von der
 [**Releases-Seite**](https://github.com/Steper158X/StepUnder/releases/latest)
-herunter und öffne die Datei auf deinem Smartphone, um sie zu installieren
-(erlaube Installationen aus deinem Browser oder Dateimanager, falls Android
-danach fragt). Die Android-App hat ein Smartphone-Layout, spielt im Hintergrund
-weiter mit Steuerung in der Benachrichtigung und lässt dich die Audioausgabe
-wählen (Lautsprecher, Bluetooth, Kabel oder USB). Die App sucht beim Start (oder
-unter **Einstellungen → Über**) auf GitHub nach neuen Versionen und öffnet die neuere
-APK, die du über die alte installierst.
+herunter und gib Server-URL, Benutzername und Passwort ein – schon kann es losgehen.
 
-### Linux (Ubuntu, Pop!_OS)
+| Plattform               | Datei                                              |
+| ----------------------- | -------------------------------------------------- |
+| Windows                 | `StepUnder_<version>_x64-setup.exe` (oder `.msi`)  |
+| Linux (Debian/Ubuntu)   | `StepUnder_<version>_amd64.deb`                    |
+| Linux (jede Distro)     | `StepUnder_<version>_amd64.AppImage`               |
+| Android                 | `StepUnder_<version>_android.apk`                  |
 
-Die Builds richten sich an Ubuntu 22.04 / Pop!_OS 22.04 und neuer (x86_64).
+Danach hält sich StepUnder selbst auf dem neuesten Stand.
 
-- **.deb** (empfohlen): lade `StepUnder_<version>_amd64.deb` herunter und führe dann aus:
+### Windows
+
+Installer ausführen und **StepUnder** starten. MPV ist bereits enthalten – sonst muss
+nichts installiert werden.
+
+### Linux
+
+Gebaut für Ubuntu 22.04 / Pop!_OS 22.04 und neuer (x86_64).
+
+- **.deb** (empfohlen):
 
   ```bash
   sudo apt install ./StepUnder_*_amd64.deb
   ```
 
-- **AppImage**: lade `StepUnder_<version>_amd64.AppImage` herunter, mache es
-  ausführbar (`chmod +x StepUnder_*.AppImage`) und starte es. Das AppImage
-  aktualisiert sich selbst über **Einstellungen → Updates**.
+- **AppImage**: ausführbar machen und starten. Aktualisiert sich selbst über
+  **Einstellungen → Updates**.
 
-Der MPV-Player funktioniert sofort: Das `.deb` installiert libmpv als
-Abhängigkeit, und das AppImage bringt eine eigene Kopie mit. Gespeicherte
-Passwörter landen im GNOME Keyring. Mica/Acrylic-Fenstereffekte gibt es nur unter
-Windows. Mit dem proprietären NVIDIA-Treiber setzt StepUnder
-`WEBKIT_DISABLE_DMABUF_RENDERER=1` automatisch. Falls das Fenster trotzdem leer
-bleibt, starte es mit `WEBKIT_DISABLE_DMABUF_RENDERER=1` (oder zusätzlich
+  ```bash
+  chmod +x StepUnder_*.AppImage && ./StepUnder_*.AppImage
+  ```
+
+MPV funktioniert sofort: Das `.deb` installiert libmpv als Abhängigkeit, das AppImage
+bringt eine eigene Kopie mit. Gespeicherte Passwörter landen im GNOME Keyring.
+Mica/Acrylic-Effekte gibt es nur unter Windows.
+
+<details>
+<summary><b>Leeres Fenster mit NVIDIA?</b></summary>
+
+Mit dem proprietären NVIDIA-Treiber setzt StepUnder `WEBKIT_DISABLE_DMABUF_RENDERER=1`
+automatisch. Bleibt das Fenster trotzdem leer, starte es mit
+`WEBKIT_DISABLE_DMABUF_RENDERER=1` (und bei Bedarf zusätzlich
 `WEBKIT_DISABLE_COMPOSITING_MODE=1`).
 
-### Aus dem Quellcode bauen unter Linux
+</details>
+
+### Android
+
+Lade die `.apk` auf dein Smartphone und öffne sie zur Installation (erlaube Installationen
+aus deinem Browser oder Dateimanager, falls Android fragt). Updates werden beim Start
+geprüft oder über **Einstellungen → Über**.
+
+## Aus dem Quellcode bauen
+
+Du brauchst [Bun](https://bun.sh/) und eine [Rust-Toolchain](https://rustup.rs/).
+
+```bash
+bun install
+bun run tauri dev     # im Entwicklungsmodus starten
+bun run tauri build   # Installer bauen
+```
+
+Weitere nützliche Skripte:
+
+| Befehl               | Was es tut                                         |
+| -------------------- | -------------------------------------------------- |
+| `bun run typecheck`  | Typprüfung des Frontends                           |
+| `bun run test`       | Tests für Wiedergabe, Downloads und Timer ausführen |
+| `bun run mpv:fetch`  | libmpv für Windows nach resources herunterladen    |
+
+Unter Linux zuerst die Systembibliotheken installieren:
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev pkg-config patchelf build-essential
 ```
-
-Danach `bun install` und `bun run tauri build` (oder `bun run tauri dev`).
 
 ## Lizenz
 

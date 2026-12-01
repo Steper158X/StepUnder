@@ -6,13 +6,14 @@
 
 <p align="center">
   <strong>你的音乐，你的服务器。</strong><br />
-  一款快速、私密的桌面播放器，适用于 Navidrome 及兼容 Subsonic 的服务器。
+  一款快速、私密的播放器，适用于 Navidrome 和兼容 Subsonic 的服务器——
+  支持 Windows、Linux 和 Android。
 </p>
 
 <p align="center">
   <a href="https://github.com/Steper158X/StepUnder/releases/latest"><img alt="最新版本" src="https://img.shields.io/github/v/release/Steper158X/StepUnder?style=flat-square&color=8b5cf6" /></a>
   <img alt="平台" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20Android-0078d4?style=flat-square" />
-  <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" /></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-22c55e?style=flat-square" /></a>
 </p>
 
 <p align="center">
@@ -20,55 +21,60 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Steper158X/StepUnder/releases/latest"><strong>⬇️ 下载最新版本</strong></a>
+</p>
+
+<p align="center">
   <img src="docs/screenshots/home-zh.png" alt="StepUnder 首页" width="100%" />
 </p>
 
-StepUnder 连接你已经在运行的音乐服务器，把它变成精致的桌面听歌体验——无需云账号、
-没有遥测、不上传任何内容。一切只在你和你的服务器之间。
+StepUnder 连接你已经在运行的音乐服务器，在电脑和手机上带来精致的听歌体验。
+无需云账号、没有遥测、不上传任何内容——一切只在你和你的服务器之间。
 
 > [!NOTE]
 > StepUnder 正在积极开发中（v0.3.x），功能和界面仍可能变化。
 
 ## 目录
 
-- [亮点](#亮点)
+- [为什么选择 StepUnder](#为什么选择-stepunder)
 - [截图](#截图)
 - [功能](#功能)
 - [键盘快捷键](#键盘快捷键)
 - [安装](#安装)
+- [从源码构建](#从源码构建)
 - [许可证](#许可证)
 
-## 亮点
+## 为什么选择 StepUnder
 
-|                         |                                                                     |
-| ----------------------- | ------------------------------------------------------------------- |
-| 🎵 **自己的服务器**     | 支持 Navidrome 和任何 Subsonic / OpenSubsonic 服务器，可随时切换多个服务器。 |
-| ⬇️ **下载**             | 将歌曲、专辑和播放列表保存到电脑，离线播放。                         |
-| 📻 **单曲电台**         | 从任意歌曲开始，无限播放相似歌曲。                                   |
-| 📝 **完整的播放列表编辑** | 创建、编辑、拖放排序、自定义封面、公开或私密。                     |
-| 🎚️ **两种音频引擎**     | 内置网页播放器，或自带的 **MPV** 引擎以支持更多格式。               |
-| 🎨 **个性化**           | 深色 / 浅色 / 跟随系统主题，7 种强调色，界面支持 7 种语言。          |
-| 🔄 **自动更新**         | 直接从 GitHub Releases 获取经过签名的应用内更新。                    |
-| 🔒 **隐私优先**         | 密码保存在系统凭据库中。无后端、无分析、无遥测。                     |
+|                     |                                                                         |
+| ------------------- | ----------------------------------------------------------------------- |
+| 🎵 **你自己的服务器** | Navidrome 及任何 Subsonic / OpenSubsonic 服务器——可保存多个并随时切换。     |
+| ⬇️ **离线下载**      | 保存歌曲、专辑和播放列表，没有网络也能继续播放。                              |
+| 📻 **单曲电台**      | 从任意歌曲开始，无限播放相似歌曲。                                          |
+| 🌙 **睡眠定时**      | 15–60 分钟后暂停，或在指定时间暂停。                                        |
+| 📝 **完整的播放列表编辑** | 创建、编辑、拖动排序、自定义封面、公开或私密。                            |
+| 🎚️ **两种音频引擎**   | 内置网页播放器，或随附的 **MPV** 引擎，支持更多格式（包括 DSD）。               |
+| 🎨 **随心定制**      | 主题、Liquid Glass、7 种强调色、4 种字体、7 种界面语言。                      |
+| 🔒 **隐私优先**      | 密码保存在系统凭据存储中。无后端、无统计分析、无遥测。                          |
 
 ## 截图
 
 <p align="center">
   <img src="docs/screenshots/now-playing-zh.png" alt="全屏正在播放与同步歌词" width="100%" />
-  <br /><sub><b>正在播放</b> — 全屏封面与同步歌词</sub>
+  <br /><sub><b>正在播放</b>——全屏封面与同步歌词</sub>
 </p>
 
 <table>
   <tr>
     <td width="50%"><img src="docs/screenshots/album.png" alt="专辑页面" /><p align="center"><sub><b>专辑</b></sub></p></td>
-    <td width="50%"><img src="docs/screenshots/playlist.png" alt="播放列表页面" /><p align="center"><sub><b>播放列表</b> — 拖动排序</sub></p></td>
+    <td width="50%"><img src="docs/screenshots/playlist.png" alt="播放列表页面" /><p align="center"><sub><b>播放列表</b>——拖动排序</sub></p></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/artist.png" alt="艺人页面" /><p align="center"><sub><b>艺人</b></sub></p></td>
     <td width="50%"><img src="docs/screenshots/genres.png" alt="流派页面" /><p align="center"><sub><b>流派</b></sub></p></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/profile.png" alt="个人资料与收听统计" /><p align="center"><sub><b>个人资料</b> — 来自服务器的收听统计</sub></p></td>
+    <td colspan="2"><img src="docs/screenshots/profile.png" alt="个人资料与收听统计" /><p align="center"><sub><b>个人资料</b>——来自服务器的收听统计</sub></p></td>
   </tr>
 </table>
 
@@ -79,7 +85,7 @@ StepUnder 连接你已经在运行的音乐服务器，把它变成精致的桌�
     <td width="33%"><img src="docs/screenshots/mobile-now-playing.png" alt="Android 上的正在播放" /></td>
   </tr>
   <tr>
-    <td colspan="3"><p align="center"><sub><b>Android</b> — 同一个音乐库，为手机而设计</sub></p></td>
+    <td colspan="3"><p align="center"><sub><b>Android</b>——同一个音乐库，为手机而设计</sub></p></td>
   </tr>
 </table>
 
@@ -89,132 +95,185 @@ StepUnder 连接你已经在运行的音乐服务器，把它变成精致的桌�
 
 ### 📚 音乐库
 
-- **多个服务器** — 保存多个服务器并随时切换。
-- **首页** — 最新专辑、最近播放、随机推荐和你的收藏。
-- **专辑** — 浏览、排序，向下滚动自动加载更多。专辑页会根据封面取色发光，
-  显示播放次数，并按碟片拆分多碟专辑。
-- **评分与收藏** — 在右键菜单中为歌曲和专辑打 1 到 5 星并收藏专辑，也可以直接在专辑页评分。
-- **艺人** — 带图片、专辑和热门歌曲的艺人页面。
-- **流派** — 浏览所有流派，输入即可筛选，并可随机播放整个流派。
-- **收藏** — 所有已收藏的歌曲、专辑和艺人集中在一处。
-- **搜索** — 边输入边查找歌曲、专辑和艺人。
-- **个人资料** — 来自服务器的收听统计：总播放次数、热门专辑、热门艺人、
-  最常播放的歌曲和最近记录。
-- **分享** — 右键歌曲即可创建公开链接，可设置有效期、描述和下载权限
-  （需要在 Navidrome 中通过 `ND_ENABLESHARING=true` 开启分享）。
+- **多个服务器**——保存多个服务器并随时切换。
+- **首页**——最新专辑、最近播放、随机推荐和你的收藏。
+- **专辑**——浏览和排序，可选择分页显示（← 1 2 3 … 15 16 →）或无限滚动；
+  在 **设置 → 外观 → 专辑浏览方式** 中选择。
+- **专辑页面**——取自封面的光晕色彩，显示播放次数，多碟专辑按碟分组。
+- **艺人**——艺人图片、专辑和最常播放的歌曲。
+- **流派**——浏览所有流派，输入即可筛选，并可随机播放整个流派。
+- **收藏**——所有加星的歌曲、专辑和艺人集中在一处。
+- **评分**——在右键菜单或专辑页面上为歌曲和专辑评 1 到 5 星。
+- **搜索**——输入即出结果；*全部* 标签页显示歌曲、专辑和艺人的简短预览，
+  各标签页显示完整的分页列表。
+- **个人资料**——来自服务器的总播放次数、热门专辑、热门艺人、最常播放的歌曲和最近记录。
+- **分享**——右键歌曲即可创建公开链接，可设置过期时间、描述和下载权限
+  （需要在 Navidrome 中设置 `ND_ENABLESHARING=true`）。
 
-### ⬇️ 下载
+### ⬇️ 下载与离线
 
-- **下载任何内容** — 右键下载单曲，或一次下载整张专辑或播放列表。
-- **离线播放** — 已下载的歌曲直接从电脑上的文件播放，而不是串流。
-- **下载页面** — 查看此电脑上保存的所有内容以及正在下载的项目，可重试、取消和删除。
-- **下载收藏** — 可选择在收藏歌曲时立即下载。
-- **自选文件格式** — 保留原始文件，或让服务器转换为更小的格式和码率。
-- **文件夹与存储** — 选择下载文件夹及其结构，查看下载占用的空间和磁盘剩余空间。
+- **随意下载**——单首歌曲，或一次下载整张专辑或播放列表。
+- **离线播放**——已下载的歌曲从本地文件播放而不是串流，服务器或网络不可用时也能播放。
+  恢复联网后一键重新连接。
+- **下载页面**——已保存的曲目和正在下载的内容，支持重试、取消和删除。
+- **下载收藏**——可选择在加星时立即下载歌曲。
+- **自选文件**——保留原始文件，或让服务器转换为更小的格式和码率。
+- **文件夹与存储**——选择下载文件夹及其结构，查看下载占用和剩余空间。
 
 ### 🎶 播放列表
 
-- **创建与编辑** — 名称、描述以及公开 / 私密可见性。
-- **自定义封面** — 上传 JPEG、PNG、WebP 或 GIF 封面（需要 Navidrome 0.61+）。
-- **随处添加** — 右键任意歌曲选择*添加到播放列表*，并可快速筛选找到目标列表。
-- **拖动排序** — 重新排列歌曲，删除不想要的歌曲。
-- **删除**不再需要的播放列表。
+- **创建与编辑**——名称、描述以及公开 / 私密。
+- **自定义封面**——上传 JPEG、PNG、WebP 或 GIF 封面（需要 Navidrome 0.61+）。
+- **随处添加**——右键任意歌曲 → *添加到播放列表*，带快速筛选。
+- **拖动排序**、移除歌曲，或删除不再需要的播放列表。
 
 ### ▶️ 播放
 
-- **播放队列** — 立即播放、下一首播放、加入队列、移除或清空。
-- **控制** — 随机、循环（关闭 / 全部 / 单曲）、拖动进度、音量和静音。
-- **单曲电台** — 从任意歌曲生成相似歌曲队列。
-- **从上次中断处继续** — 每个服务器分别恢复队列、当前歌曲和播放位置。
-- **正在播放** — 带大尺寸封面和封面查看器的全屏视图。
-- **歌词** — 来自服务器的歌词，有同步歌词时自动滚动。可选择模糊正在演唱行之外的歌词，
-  为日语、韩语和中文显示注音，或将歌词显示在队列旁。
-- **歌曲信息** — 标题、专辑、流派、格式、码率、采样率、位深、声道、文件大小、
-  播放次数、路径等。
-- **两种播放引擎** — 内置网页播放器，或支持更多格式的 MPV。
-- **音频输出** — 选择要使用的扬声器或耳机。
-- **串流质量** — 原始文件，或转码为 MP3 / AAC / Opus / FLAC，并可限制码率。
-- **Scrobble** — 向服务器上报播放记录，也可以关闭。
-- **Discord Rich Presence** — 可选择显示你正在听的歌曲。
+- **队列**——立即播放、下一首播放、加入队列、移除或清空。
+- **控制**——随机、循环（关闭 / 全部 / 单曲）、进度、音量和静音。
+- **单曲电台**——从任意歌曲生成相似曲目的队列。
+- **睡眠定时**——快速选择 15、30、45 或 60 分钟，或设定具体时间（如晚上 11:30）暂停播放。
+  剩余时间显示在播放栏中。
+- **从上次停下的地方继续**——队列、当前曲目和播放位置按服务器分别恢复。
+- **正在播放**——全屏大封面与封面查看器；手机上向下滑动即可关闭。
+- **歌词**——来自服务器的歌词，有同步歌词时自动滚动。可模糊当前行周围的歌词、
+  为日语、韩语和中文显示读音，或将歌词显示在队列旁边。
+- **歌曲信息**——格式、码率、采样率、位深、声道、文件大小、播放次数、路径等。
+- **两种播放引擎**——内置网页播放器，或支持更多格式的 MPV。
+- **串流音质**——原始文件，或转码为 MP3 / AAC / Opus / FLAC，可设码率上限。
+- **音频输出**——选择使用哪个扬声器或耳机。
+- **Scrobble**——向服务器报告播放记录，或关闭此功能。
+- **Discord Rich Presence**——可选择显示你正在听的歌曲。
 
-### 🖥️ 桌面体验
+<details>
+<summary><b>DSD 播放（DSF / DFF）</b></summary>
 
-- **自定义标题栏**，窗口简洁、接近原生。
-- **单实例** — 再次启动时会聚焦已打开的窗口。
-- **干净的音量合成器** — 在 Windows 音量合成器中只显示一个 *StepUnder* 条目。
-- **自动更新** — 启动时或手动检查，附带更新说明和下载进度。
-- **封面缓存** — 封面保存在磁盘上，即使重启也能瞬间加载。可在
-  **设置 → 缓存** 中设置最大容量、刷新频率或清除缓存。
-- **更省内存** — 页面在首次打开时才加载，长列表和播放队列只渲染屏幕上的行；
-  在 Windows 上，应用转入后台时会主动释放内存。
+网页播放器和 Android 播放器在播放 DSF 和 DFF 曲目时会向服务器请求 FLAC。
+该请求不受 StepUnder 码率上限的限制。服务器必须支持 FLAC 转码，并由服务器决定输出的
+采样率和位深。如果采样率对你的设备来说过高，请使用输出 24-bit / 88.2 kHz FLAC 的服务器配置。
+在 Android 上，请下载 FLAC 版本用于离线播放。MPV 引擎会直接串流原始 DSD 文件，
+不要求服务器转换。
+
+</details>
 
 ### 🎨 个性化
 
-- **语言** — 英语、泰语、简体中文、西班牙语、葡萄牙语、德语和法语，可随时切换。
-- **主题** — 深色、浅色或跟随系统。
-- **Liquid Glass** — 可调模糊度的半透明玻璃面板；在 Windows 上窗口本身也可以透明
+- **语言**——英语、泰语、简体中文、西班牙语、葡萄牙语、德语和法语，随时切换。
+- **主题**——深色、浅色或跟随系统。
+- **Liquid Glass**——半透明玻璃面板，可调节模糊和亮度；在 Windows 上窗口本身也可以透明
   （Acrylic 或 Mica）。
-- **播放器布局** — 播放栏固定在底部，或悬浮在内容之上。
-- **强调色** — 紫、蓝、青、绿、橙、红或粉。
-- **字体** — 系统字体，或用于优美泰文的 Sarabun。
+- **强调色**——紫、蓝、青、绿、橙、红或粉。
+- **字体**——系统默认、**Inter**、**Prompt** 或 **Sarabun**，均能良好显示泰文。
+- **封面圆角**——圆角或直角封面。
+- **播放栏布局**——固定在底部，或悬浮于内容之上。
+
+### 🖥️ 桌面体验
+
+- **自定义标题栏**，窗口简洁且有原生质感。
+- **单实例**——再次启动会聚焦已打开的窗口。
+- **整洁的音量合成器**——在 Windows 音量合成器中只显示一个 *StepUnder* 条目。
+- **自动更新**——来自 GitHub Releases 的签名应用内更新，附带更新说明和下载进度。
+- **封面缓存**——封面保存在磁盘上，即使重启也能立即加载。可设置大小上限和刷新频率，
+  或在 **设置 → 缓存** 中清除。
+- **内存占用低**——页面仅在打开时加载，长列表只渲染屏幕上的行，
+  在 Windows 上应用处于后台时会释放内存。
+
+### 📱 Android
+
+- 为触控设计的手机界面，音乐库和设置保持一致。
+- 后台持续播放，通知栏中有播放控制。
+- 选择音频输出：扬声器、蓝牙、有线或 USB。
+- 从 GitHub 检查新版本，并打开新的 APK 供你覆盖安装。
 
 ### 🔒 隐私与安全
 
-- 密码保存在操作系统的凭据库中，绝不以明文写入设置文件。
-- 你的音乐和账号都留在你的服务器上。StepUnder 没有后端、没有分析、也没有遥测。
+- 密码保存在操作系统的凭据存储中，绝不写入明文设置文件。
+- 你的音乐和账号留在你的服务器上。StepUnder 没有后端、没有统计分析、没有遥测。
 
 ## 键盘快捷键
 
-| 按键                 | 操作                 |
-| -------------------- | -------------------- |
-| `Space`              | 播放 / 暂停          |
-| `←` / `→`            | 后退 / 快进          |
-| `↑` / `↓`            | 增大 / 减小音量      |
-| `Shift` + `←` / `→`  | 上一首 / 下一首      |
-| `Esc`                | 关闭全屏视图         |
+| 按键                 | 操作              |
+| ------------------- | ---------------- |
+| `Space`             | 播放 / 暂停       |
+| `←` / `→`           | 后退 / 快进       |
+| `↑` / `↓`           | 音量增 / 减       |
+| `Shift` + `←` / `→` | 上一首 / 下一首    |
+| `Esc`               | 关闭全屏视图       |
 
 ## 安装
 
-1. 从 [**Releases 页面**](https://github.com/Steper158X/StepUnder/releases/latest)
-   下载最新安装程序。
-2. 运行安装程序并启动 **StepUnder**。
-3. 输入服务器地址、用户名和密码，即可开始聆听。
+从 [**Releases 页面**](https://github.com/Steper158X/StepUnder/releases/latest)
+下载适合你平台的文件，然后输入服务器地址、用户名和密码即可开始收听。
+
+| 平台                   | 文件                                              |
+| --------------------- | ------------------------------------------------ |
+| Windows               | `StepUnder_<version>_x64-setup.exe`（或 `.msi`）  |
+| Linux（Debian/Ubuntu） | `StepUnder_<version>_amd64.deb`                  |
+| Linux（任意发行版）      | `StepUnder_<version>_amd64.AppImage`             |
+| Android               | `StepUnder_<version>_android.apk`                |
 
 之后 StepUnder 会自动保持最新。
 
-### Android
+### Windows
 
-从 [**Releases 页面**](https://github.com/Steper158X/StepUnder/releases/latest)
-下载 `StepUnder_<version>_android.apk`，在手机上打开即可安装（如果 Android 提示，
-请允许浏览器或文件管理器安装应用）。Android 版拥有手机布局，可在后台持续播放并在通知中控制，
-还能选择音频输出（扬声器、蓝牙、有线或 USB）。应用会在启动时（或在
-**设置 → 关于** 中）向 GitHub 检查新版本，并打开新版 APK 供你直接覆盖安装。
+运行安装程序并启动 **StepUnder**。MPV 已随附，无需额外安装。
 
-### Linux（Ubuntu、Pop!_OS）
+### Linux
 
-构建面向 Ubuntu 22.04 / Pop!_OS 22.04 及更新版本（x86_64）。
+适用于 Ubuntu 22.04 / Pop!_OS 22.04 及更新版本（x86_64）。
 
-- **.deb**（推荐）：下载 `StepUnder_<version>_amd64.deb`，然后运行
+- **.deb**（推荐）：
 
   ```bash
   sudo apt install ./StepUnder_*_amd64.deb
   ```
 
-- **AppImage**：下载 `StepUnder_<version>_amd64.AppImage`，添加可执行权限
-  （`chmod +x StepUnder_*.AppImage`）后运行。AppImage 可在 **设置 → 更新** 中自我更新。
+- **AppImage**：添加可执行权限后运行。可在 **设置 → 更新** 中自动更新。
 
-MPV 播放器开箱即用：`.deb` 会把 libmpv 作为依赖安装，AppImage 则自带一份。
-保存的密码存入 GNOME Keyring。Mica/Acrylic 窗口效果仅限 Windows。使用 NVIDIA 专有驱动时，
-StepUnder 会自动设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`。如果窗口仍然空白，
-请使用 `WEBKIT_DISABLE_DMABUF_RENDERER=1`（或同时加上 `WEBKIT_DISABLE_COMPOSITING_MODE=1`）启动。
+  ```bash
+  chmod +x StepUnder_*.AppImage && ./StepUnder_*.AppImage
+  ```
 
-### 在 Linux 上从源码构建
+MPV 开箱即用：`.deb` 会将 libmpv 作为依赖安装，AppImage 自带一份。
+保存的密码存入 GNOME Keyring。Mica/Acrylic 效果仅限 Windows。
+
+<details>
+<summary><b>NVIDIA 显卡上窗口空白？</b></summary>
+
+使用 NVIDIA 专有驱动时，StepUnder 会自动设置 `WEBKIT_DISABLE_DMABUF_RENDERER=1`。
+如果窗口仍然空白，请用 `WEBKIT_DISABLE_DMABUF_RENDERER=1` 启动
+（必要时再加上 `WEBKIT_DISABLE_COMPOSITING_MODE=1`）。
+
+</details>
+
+### Android
+
+在手机上下载 `.apk` 并打开安装（如果 Android 提示，请允许从浏览器或文件管理器安装）。
+启动时会检查更新，也可以在 **设置 → 关于** 中手动检查。
+
+## 从源码构建
+
+需要 [Bun](https://bun.sh/) 和 [Rust 工具链](https://rustup.rs/)。
+
+```bash
+bun install
+bun run tauri dev     # 以开发模式运行
+bun run tauri build   # 构建安装包
+```
+
+其他常用脚本：
+
+| 命令                  | 作用                               |
+| -------------------- | --------------------------------- |
+| `bun run typecheck`  | 前端类型检查                         |
+| `bun run test`       | 运行播放、下载和定时器测试              |
+| `bun run mpv:fetch`  | 下载 Windows 版 libmpv 到 resources |
+
+在 Linux 上请先安装系统库：
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev libdbus-1-dev pkg-config patchelf build-essential
 ```
-
-然后运行 `bun install` 和 `bun run tauri build`（或 `bun run tauri dev`）。
 
 ## 许可证
 
