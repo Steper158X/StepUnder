@@ -371,6 +371,23 @@ await test("MPV ignores a command rejection after an event has already retried t
   assert.equal(p.controls.state.error, null);
 });
 
+await test("MPV track skips keep playing while the current track is opening or buffering", async () => {
+  const p = await player({ mpv: true, offline: true, local: localPath });
+  p.controls.playNow(queue, 1);
+  p.mpvState({ playing: false, loading: false });
+  p.controls.next();
+  assert.deepEqual(loadSummary(p).at(-1), ["/2.wav", 0, true]);
+
+  p.mpvState({ playing: false, loading: true });
+  p.controls.previous();
+  assert.deepEqual(loadSummary(p).at(-1), ["/1.wav", 0, true]);
+
+  p.mpvState();
+  p.controls.pause();
+  p.controls.next();
+  assert.deepEqual(loadSummary(p).at(-1), ["/2.wav", 0, false]);
+});
+
 await test("desktop offline manual queue navigation skips gaps, wraps, and restarts", async () => {
   const p = await player({ mpv: true, offline: true, local: localPath });
   p.controls.playNow(queue, 1);

@@ -28,6 +28,7 @@ const targets = [
   { keys: ["windows-x86_64", "windows-x86_64-nsis"], match: /-setup\.exe$/ },
   { keys: ["linux-x86_64", "linux-x86_64-appimage"], match: /\.AppImage$/ },
   { keys: ["linux-x86_64-deb"], match: /\.deb$/, optional: true },
+  { keys: ["linux-x86_64-rpm"], match: /\.rpm$/ },
 ];
 
 const platforms = {};

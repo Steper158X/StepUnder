@@ -15,13 +15,22 @@
     ]
   },
   "bundle": {
-    "targets": ["deb", "appimage"],
+    "targets": ["deb", "appimage", "rpm"],
+    "license": "MIT",
     "linux": {
       "deb": {
         "depends": ["libmpv2 | libmpv1"],
         "recommends": [
           "gstreamer1.0-plugins-good",
           "gstreamer1.0-libav",
+          "gnome-keyring"
+        ]
+      },
+      "rpm": {
+        "depends": ["mpv-libs"],
+        "recommends": [
+          "gstreamer1-plugins-good",
+          "gstreamer1-plugin-libav",
           "gnome-keyring"
         ]
       },

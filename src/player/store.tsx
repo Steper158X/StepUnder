@@ -899,12 +899,16 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     return null;
   }
 
+  function keepPlayingOnTrackChange() {
+    return (usingMpv() ? mpvSource?.autoplay : undefined) ?? state.playing;
+  }
+
   function advance(auto: boolean) {
     if (!state.queue.length) return;
     const repeatCurrent = auto && state.repeat === "one";
     const index = navigationIndex(repeatCurrent ? 0 : 1, !auto || state.repeat === "all");
     if (index !== null) {
-      loadAndPlay(index, { autoplay: auto || state.playing });
+      loadAndPlay(index, { autoplay: auto || keepPlayingOnTrackChange() });
     } else if (auto) {
       pause();
       setState({ playing: false, loading: false });
@@ -923,7 +927,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       return;
     }
     const index = navigationIndex(-1, true);
-    if (index !== null) loadAndPlay(index, { autoplay: state.playing });
+    if (index !== null) loadAndPlay(index, { autoplay: keepPlayingOnTrackChange() });
   }
 
   function seek(seconds: number) {

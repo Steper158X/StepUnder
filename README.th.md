@@ -224,6 +224,7 @@ StepUnder เชื่อมต่อกับเซิร์ฟเวอร์�
 | --------------------- | ------------------------------------------------ |
 | Windows               | `StepUnder_<version>_x64-setup.exe` (หรือ `.msi`) |
 | Linux (Debian/Ubuntu) | `StepUnder_<version>_amd64.deb`                  |
+| Linux (Fedora)        | `StepUnder-<version>-1.x86_64.rpm`               |
 | Linux (ทุก distro)     | `StepUnder_<version>_amd64.AppImage`             |
 | Android               | `StepUnder_<version>_android.apk`                |
 
@@ -235,7 +236,7 @@ StepUnder เชื่อมต่อกับเซิร์ฟเวอร์�
 
 ### Linux
 
-รองรับ Ubuntu 22.04 / Pop!_OS 22.04 ขึ้นไป (x86_64)
+แพ็กเกจ Linux ใช้กับ x86_64 โดยไฟล์ `.deb` รองรับ Ubuntu 22.04 / Pop!_OS 22.04 ขึ้นไป ส่วนไฟล์ `.rpm` ใช้กับ Fedora
 
 - **.deb** (แนะนำ):
 
@@ -243,13 +244,19 @@ StepUnder เชื่อมต่อกับเซิร์ฟเวอร์�
   sudo apt install ./StepUnder_*_amd64.deb
   ```
 
-- **AppImage**: ตั้งให้ไฟล์รันได้แล้วเปิดใช้งาน อัปเดตตัวเองได้จาก **ตั้งค่า → อัปเดต**
+- **.rpm** (Fedora):
+
+  ```bash
+  sudo dnf install ./StepUnder-*.x86_64.rpm
+  ```
+
+- **AppImage**: ตั้งให้ไฟล์รันได้แล้วเปิดใช้งาน
 
   ```bash
   chmod +x StepUnder_*.AppImage && ./StepUnder_*.AppImage
   ```
 
-MPV ใช้งานได้ทันที: ไฟล์ `.deb` จะติดตั้ง libmpv ให้ ส่วน AppImage มี libmpv มาในตัว
+ตรวจสอบเวอร์ชันใหม่ได้จาก **ตั้งค่า → อัปเดต** ไฟล์ `.deb` และ `.rpm` จะติดตั้ง libmpv ให้ ส่วน AppImage มี libmpv มาในตัว
 รหัสผ่านที่บันทึกไว้จะเก็บใน GNOME Keyring เอฟเฟกต์ Mica/Acrylic ใช้ได้เฉพาะบน Windows
 
 <details>

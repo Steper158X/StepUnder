@@ -238,6 +238,7 @@ then enter your server URL, username, and password to start listening.
 | -------------------- | ------------------------------------- |
 | Windows              | `StepUnder_<version>_x64-setup.exe` (or `.msi`) |
 | Linux (Debian/Ubuntu)| `StepUnder_<version>_amd64.deb`       |
+| Linux (Fedora)       | `StepUnder-<version>-1.x86_64.rpm`    |
 | Linux (any distro)   | `StepUnder_<version>_amd64.AppImage`  |
 | Android              | `StepUnder_<version>_android.apk`     |
 
@@ -250,7 +251,8 @@ install.
 
 ### Linux
 
-Builds target Ubuntu 22.04 / Pop!_OS 22.04 and newer (x86_64).
+Linux packages are available for x86_64. The `.deb` targets Ubuntu 22.04 /
+Pop!_OS 22.04 and newer. The `.rpm` targets Fedora.
 
 - **.deb** (recommended):
 
@@ -258,15 +260,21 @@ Builds target Ubuntu 22.04 / Pop!_OS 22.04 and newer (x86_64).
   sudo apt install ./StepUnder_*_amd64.deb
   ```
 
-- **AppImage**: make it executable and run it. It updates itself from
-  **Settings → Updates**.
+- **.rpm** (Fedora):
+
+  ```bash
+  sudo dnf install ./StepUnder-*.x86_64.rpm
+  ```
+
+- **AppImage**: make it executable and run it.
 
   ```bash
   chmod +x StepUnder_*.AppImage && ./StepUnder_*.AppImage
   ```
 
-MPV works out of the box: the `.deb` installs libmpv as a dependency and the
-AppImage carries its own copy. Saved passwords go to GNOME Keyring.
+Check for new releases under **Settings → Updates**. The `.deb` and `.rpm`
+install libmpv as a dependency. The AppImage bundles it. Saved passwords go
+to GNOME Keyring.
 Mica/Acrylic effects are Windows-only.
 
 <details>
