@@ -1,6 +1,7 @@
 import { For, Show, createEffect, createMemo, createSignal, createUniqueId, onCleanup, type JSX } from "solid-js";
 import { A, useNavigate } from "@solidjs/router";
 import {
+  EllipsisVertical,
   Heart,
   Infinity as InfinityIcon,
   ListMusic,
@@ -31,6 +32,8 @@ import { cn } from "~/lib/utils";
 import { isMobile } from "~/lib/platform";
 import { toast } from "~/components/toaster";
 import { Cover } from "~/components/common";
+import { TrackMenu } from "~/components/track-menu";
+import { DropdownMenuTrigger } from "~/components/ui/dropdown-menu";
 import { Slider } from "~/components/ui/slider";
 import { Button } from "~/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "~/components/ui/dialog";
@@ -308,6 +311,12 @@ export function PlayerBar(props: {
       .join(" · ");
   };
 
+  /** "Play" in the track menu: resume, or start the playing track over. */
+  function playFromMenu() {
+    if (player.state.playing) player.seek(0);
+    else player.play();
+  }
+
   const volumeIcon = () => {
     if (player.state.muted || player.state.volume === 0) return VolumeX;
     if (player.state.volume < 0.5) return Volume1;
@@ -474,11 +483,24 @@ export function PlayerBar(props: {
             </p>
           </div>
           <Show when={track()}>
+            {(song) => (
+              <TrackMenu dropdown song={song()} onPlay={playFromMenu}>
+                <DropdownMenuTrigger
+                  class="-mx-1 shrink-0 cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[expanded]:bg-accent data-[expanded]:text-foreground"
+                  title={t("action.more")}
+                  aria-label={t("action.more")}
+                >
+                  <EllipsisVertical class="size-4" />
+                </DropdownMenuTrigger>
+              </TrackMenu>
+            )}
+          </Show>
+          <Show when={track()}>
             <button
               type="button"
               onClick={() => void toggleStar()}
               class={cn(
-                "ml-1 hidden cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default sm:block",
+                "-ml-2 hidden shrink-0 cursor-pointer rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground disabled:cursor-default sm:block",
                 starred() && "text-primary hover:text-primary",
               )}
               aria-label={t(starred() ? "action.unlike" : "action.like")}

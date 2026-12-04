@@ -132,7 +132,7 @@ function Stat(props: {
   value: string;
 }) {
   return (
-    <div class="flex items-center gap-2.5 bg-card p-3 sm:gap-3 sm:p-4">
+    <div class="-ml-px -mt-px flex items-center gap-2.5 border-l border-t border-border/60 p-3 sm:gap-3 sm:p-4">
       <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary text-muted-foreground sm:size-9">
         {props.icon}
       </span>
@@ -379,7 +379,7 @@ export default function ProfilePage() {
           }
         >
           <Card class="mb-6 overflow-hidden">
-            <div class="flex flex-wrap items-center gap-3 bg-gradient-to-br from-primary/15 via-card to-card p-4 sm:gap-4 sm:p-5">
+            <div class="flex flex-wrap items-center gap-3 bg-gradient-to-br from-primary/15 via-transparent to-transparent p-4 sm:gap-4 sm:p-5">
               <div class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-lg font-semibold text-primary-foreground shadow-sm sm:size-16 sm:text-xl">
                 {initials(servers.activeServer()?.username)}
               </div>
@@ -406,7 +406,7 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
+            <div class="grid grid-cols-2 overflow-hidden border-t border-border/60 sm:grid-cols-4">
               <Stat
                 icon={<Headphones class="size-4" />}
                 label={t("profile.totalPlays")}

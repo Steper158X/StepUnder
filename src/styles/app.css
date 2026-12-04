@@ -292,6 +292,17 @@ html[data-style="glass"] .glass-popover {
     0 16px 48px -10px var(--glass-shade);
 }
 
+/*
+ * In a see-through window the blurred backdrop is translucent too, so the sharp
+ * text behind a menu shows through it. Each zero-offset shadow fills in more of
+ * the theme background under the blur, until it covers that text.
+ */
+html[data-style="glass"][data-window-effect] .glass-popover {
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%)
+    drop-shadow(0 0 0 var(--background)) drop-shadow(0 0 0 var(--background))
+    drop-shadow(0 0 0 var(--background)) drop-shadow(0 0 0 var(--background));
+}
+
 html[data-style="glass"] .glass-inset {
   margin: 0.5rem;
   /* Stop above a floating player (`--player-space` already has its gaps). */

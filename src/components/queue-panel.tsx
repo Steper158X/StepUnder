@@ -8,6 +8,7 @@ import {
   onCleanup,
 } from "solid-js";
 import {
+  Infinity as InfinityIcon,
   ListMusic,
   LoaderCircle,
   Maximize2,
@@ -18,6 +19,7 @@ import {
 import { usePlayer } from "~/player/store";
 import { autoHidePlayer, sideLyrics } from "~/state/settings";
 import { LyricsPanel } from "~/components/now-playing";
+import { toggleAutoMix } from "~/components/player-bar";
 import { t } from "~/i18n";
 import { formatTime } from "~/lib/format";
 import { cn } from "~/lib/utils";
@@ -214,13 +216,29 @@ function QueueList(props: { class?: string }) {
           </span>
         </div>
         <div class="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            disabled={!player.current()}
+            onClick={() => toggleAutoMix(player)}
+            class={cn(player.state.radio && "text-primary hover:text-primary")}
+            title={t("action.autoMix")}
+            aria-label={t("action.autoMix")}
+            aria-pressed={player.state.radio}
+          >
+            <InfinityIcon
+              class={cn("size-4", player.radioLoading() && "animate-pulse")}
+            />
+          </Button>
           <Show when={player.state.queue.length > 0}>
             <Button
               variant="ghost"
-              size="sm"
+              size="icon-sm"
               onClick={() => player.clearQueue()}
+              title={t("player.clearQueue")}
+              aria-label={t("player.clearQueue")}
             >
-              {t("player.clearQueue")}
+              <Trash2 class="size-4" />
             </Button>
           </Show>
           <Button

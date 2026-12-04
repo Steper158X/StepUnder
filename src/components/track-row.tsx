@@ -1,34 +1,16 @@
-import { A, useNavigate } from "@solidjs/router";
+import { A } from "@solidjs/router";
 import {
   For,
-  Match,
   Show,
-  Switch,
   createSignal,
   onCleanup,
   type JSX,
 } from "solid-js";
-import {
-  Download,
-  FolderOpen,
-  GripVertical,
-  Heart,
-  Info,
-  ListEnd,
-  ListMusic,
-  ListPlus,
-  Play,
-  Plus,
-  Radio,
-  Share2,
-  Trash2,
-  X,
-} from "lucide-solid";
+import { GripVertical, Heart, Play, X } from "lucide-solid";
 import type { Song } from "~/lib/types";
 import { usePlayer } from "~/player/store";
 import { useServers } from "~/state/servers";
-import { usePlaylists } from "~/state/playlists";
-import { revealDownload, useDownloads } from "~/state/downloads";
+import { useDownloads } from "~/state/downloads";
 import { downloadOnStar } from "~/state/settings";
 import { t, type MessageKey } from "~/i18n";
 import { formatTime } from "~/lib/format";
@@ -37,18 +19,10 @@ import { isMobile } from "~/lib/platform";
 import { subsonicErrorKey } from "~/lib/subsonic";
 import { toast } from "~/components/toaster";
 import { Cover, PlayingBars } from "~/components/common";
-import { SongInfoDialog } from "~/components/song-info-dialog";
-import { ShareDialog } from "~/components/share-dialog";
 import { DownloadIndicator } from "~/components/download-status";
 import { Button } from "~/components/ui/button";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from "~/components/ui/context-menu";
-import { RatingSubmenu } from "~/components/annotations";
+import { ContextMenuTrigger } from "~/components/ui/context-menu";
+import { TrackMenu } from "~/components/track-menu";
 import { VirtualList } from "~/components/virtual-list";
 
 function TrackLikeButton(props: {
@@ -177,14 +151,8 @@ export function TrackRow(props: {
   dragging?: boolean;
 }) {
   const player = usePlayer();
-  const playlists = usePlaylists();
-  const downloads = useDownloads();
-  const navigate = useNavigate();
-  const downloadState = () => downloads.status(props.song)?.state ?? null;
   const isCurrent = () => player.isCurrent(props.song.id);
   const isPlaying = () => isCurrent() && player.state.playing;
-  const [infoOpen, setInfoOpen] = createSignal(false);
-  const [shareOpen, setShareOpen] = createSignal(false);
 
   function play() {
     player.playSong(props.song, props.context, props.sourceName);
@@ -216,249 +184,147 @@ export function TrackRow(props: {
   };
 
   return (
-    <>
-      <ContextMenu>
-        <ContextMenuTrigger
-          data-allow-context-menu
-          data-track-index={props.index}
-          class={cn(
-            "group relative grid cursor-pointer items-center gap-2 rounded-md px-1.5 py-2 transition-colors hover:bg-accent/60 sm:gap-3 sm:px-2 sm:py-1.5",
-            props.showCover
-              ? "grid-cols-[2rem_minmax(0,1fr)_auto]"
-              : "grid-cols-[1.75rem_minmax(0,1fr)_auto]",
-            isCurrent() && "bg-accent/40",
-            props.dragging && "bg-accent/70 opacity-60",
-            props.dropIndicator === "before" &&
-              "before:absolute before:inset-x-1 before:-top-px before:h-0.5 before:rounded-full before:bg-primary",
-            props.dropIndicator === "after" &&
-              "after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary",
-          )}
-          onClick={() => {
-            // A click on the track already playing must not restart it.
-            if (!isCurrent()) play();
-            else if (!player.state.playing) player.play();
-          }}
-        >
-          <div class="flex items-center justify-center">
-            <Show
-              when={props.showCover && props.song.coverArt}
-              fallback={
-                <Show
-                  when={isCurrent()}
-                  fallback={
-                    <>
-                      <span class="text-xs tabular-nums text-muted-foreground group-hover:hidden">
-                        {props.number ?? props.index + 1}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          play();
-                        }}
-                        class="hidden text-foreground group-hover:block"
-                        aria-label={t("action.play")}
-                      >
-                        <Play class="size-3.5 fill-current" />
-                      </button>
-                    </>
-                  }
-                >
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      player.toggle();
-                    }}
-                    aria-label={t(isPlaying() ? "action.pause" : "action.play")}
-                  >
-                    <PlayingBars paused={!isPlaying()} />
-                  </button>
-                </Show>
-              }
-            >
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  // Only the playing track's cover pauses; others start playing.
-                  if (isCurrent()) player.toggle();
-                  else play();
-                }}
-                class="relative size-8 overflow-hidden rounded"
-                aria-label={t(isPlaying() ? "action.pause" : "action.play")}
-              >
-                <Cover
-                  coverArtId={props.song.coverArt}
-                  size={64}
-                  alt={props.song.album ?? props.song.title}
-                  class="size-8 rounded"
-                />
-                <Show when={isCurrent()}>
-                  <span class="absolute inset-0 flex items-center justify-center bg-black/50">
-                    <PlayingBars paused={!isPlaying()} />
-                  </span>
-                </Show>
-              </button>
-            </Show>
-          </div>
-
-          <div class="min-w-0">
-            <p
-              class={cn(
-                "truncate text-sm font-medium",
-                isCurrent() && "text-primary",
-              )}
-              title={props.song.title}
-            >
-              {props.song.title}
-            </p>
-            <p class="flex min-w-0 items-center truncate text-xs text-muted-foreground">
-              {subtitle()}
-            </p>
-          </div>
-
-          <div class="flex items-center gap-1">
-            <DownloadIndicator song={props.song} />
-            <TrackLikeButton song={props.song} revealOnHover />
-            <span class="w-10 text-right text-xs tabular-nums text-muted-foreground">
-              {formatTime(props.song.duration)}
-            </span>
-            <Show when={props.onRemove}>
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  props.onRemove?.();
-                }}
-                class="rounded-md p-1.5 text-muted-foreground opacity-0 transition-colors hover:bg-accent hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-md:p-2 max-md:opacity-100"
-                title={t("playlist.removeSong")}
-                aria-label={t("playlist.removeSong")}
-              >
-                <X class="size-3.5 max-md:size-4" />
-              </button>
-            </Show>
-            <Show when={props.onDragStart}>
-              <span
-                role="button"
-                tabIndex={-1}
-                class="cursor-grab touch-none rounded-md p-1.5 text-muted-foreground opacity-40 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100 active:cursor-grabbing max-md:p-2 max-md:opacity-100"
-                title={t("playlist.dragToReorder")}
-                aria-label={t("playlist.dragToReorder")}
-                onPointerDown={(event) => props.onDragStart?.(event)}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <GripVertical class="size-3.5 max-md:size-4" />
-              </span>
-            </Show>
-          </div>
-        </ContextMenuTrigger>
-
-        <ContextMenuContent>
-          <ContextMenuItem onSelect={play}>
-            <Play class="size-4" />
-            {t("action.play")}
-          </ContextMenuItem>
-          <ContextMenuItem onSelect={() => player.playNext([props.song])}>
-            <ListEnd class="size-4" />
-            {t("action.playNext")}
-          </ContextMenuItem>
-          <ContextMenuItem onSelect={() => player.addToQueue([props.song])}>
-            <ListPlus class="size-4" />
-            {t("action.addToQueue")}
-          </ContextMenuItem>
-          <ContextMenuItem onSelect={() => player.startRadio(props.song)}>
-            <Radio class="size-4" />
-            {t("action.startRadio")}
-          </ContextMenuItem>
-          <ContextMenuSeparator />
-          <ContextMenuItem onSelect={() => playlists.openAddTo([props.song])}>
-            <ListMusic class="size-4" />
-            {t("playlist.addTo.action")}
-          </ContextMenuItem>
-          <RatingSubmenu item={props.song} />
-          <ContextMenuItem onSelect={() => setShareOpen(true)}>
-            <Share2 class="size-4" />
-            {t("action.share")}
-          </ContextMenuItem>
-          <Show when={downloads.available}>
-            <Switch>
-              <Match when={downloadState() === "done"}>
-                <ContextMenuItem
-                  onSelect={() => {
-                    const status = downloads.status(props.song);
-                    if (status?.state === "done") {
-                      void revealDownload(status.entry.path);
-                    }
-                  }}
-                >
-                  <FolderOpen class="size-4" />
-                  {t("download.showInFolder")}
-                </ContextMenuItem>
-                <ContextMenuItem
-                  class="text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
-                  onSelect={() => downloads.remove([props.song])}
-                >
-                  <Trash2 class="size-4" />
-                  {t("download.remove")}
-                </ContextMenuItem>
-              </Match>
-              <Match
-                when={
-                  downloadState() === "queued" ||
-                  downloadState() === "downloading"
+    <TrackMenu
+      song={props.song}
+      onPlay={play}
+      onRemove={props.onRemove}
+    >
+      <ContextMenuTrigger
+        data-allow-context-menu
+        data-track-index={props.index}
+        class={cn(
+          "group relative grid cursor-pointer items-center gap-2 rounded-md px-1.5 py-2 transition-colors hover:bg-accent/60 sm:gap-3 sm:px-2 sm:py-1.5",
+          props.showCover
+            ? "grid-cols-[2rem_minmax(0,1fr)_auto]"
+            : "grid-cols-[1.75rem_minmax(0,1fr)_auto]",
+          isCurrent() && "bg-accent/40",
+          props.dragging && "bg-accent/70 opacity-60",
+          props.dropIndicator === "before" &&
+            "before:absolute before:inset-x-1 before:-top-px before:h-0.5 before:rounded-full before:bg-primary",
+          props.dropIndicator === "after" &&
+            "after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary",
+        )}
+        onClick={() => {
+          // A click on the track already playing must not restart it.
+          if (!isCurrent()) play();
+          else if (!player.state.playing) player.play();
+        }}
+      >
+        <div class="flex items-center justify-center">
+          <Show
+            when={props.showCover && props.song.coverArt}
+            fallback={
+              <Show
+                when={isCurrent()}
+                fallback={
+                  <>
+                    <span class="text-xs tabular-nums text-muted-foreground group-hover:hidden">
+                      {props.number ?? props.index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        play();
+                      }}
+                      class="hidden text-foreground group-hover:block"
+                      aria-label={t("action.play")}
+                    >
+                      <Play class="size-3.5 fill-current" />
+                    </button>
+                  </>
                 }
               >
-                <ContextMenuItem onSelect={() => downloads.cancel([props.song])}>
-                  <X class="size-4" />
-                  {t("download.cancel")}
-                </ContextMenuItem>
-              </Match>
-              <Match when={true}>
-                <ContextMenuItem
-                  onSelect={() => downloads.download([props.song])}
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    player.toggle();
+                  }}
+                  aria-label={t(isPlaying() ? "action.pause" : "action.play")}
                 >
-                  <Download class="size-4" />
-                  {t("download.download")}
-                </ContextMenuItem>
-              </Match>
-            </Switch>
+                  <PlayingBars paused={!isPlaying()} />
+                </button>
+              </Show>
+            }
+          >
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                // Only the playing track's cover pauses; others start playing.
+                if (isCurrent()) player.toggle();
+                else play();
+              }}
+              class="relative size-8 overflow-hidden rounded"
+              aria-label={t(isPlaying() ? "action.pause" : "action.play")}
+            >
+              <Cover
+                coverArtId={props.song.coverArt}
+                size={64}
+                alt={props.song.album ?? props.song.title}
+                class="size-8 rounded"
+              />
+              <Show when={isCurrent()}>
+                <span class="absolute inset-0 flex items-center justify-center bg-black/50">
+                  <PlayingBars paused={!isPlaying()} />
+                </span>
+              </Show>
+            </button>
           </Show>
+        </div>
+
+        <div class="min-w-0">
+          <p
+            class={cn(
+              "truncate text-sm font-medium",
+              isCurrent() && "text-primary",
+            )}
+            title={props.song.title}
+          >
+            {props.song.title}
+          </p>
+          <p class="flex min-w-0 items-center truncate text-xs text-muted-foreground">
+            {subtitle()}
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <DownloadIndicator song={props.song} />
+          <TrackLikeButton song={props.song} revealOnHover />
+          <span class="w-10 text-right text-xs tabular-nums text-muted-foreground">
+            {formatTime(props.song.duration)}
+          </span>
           <Show when={props.onRemove}>
-            <ContextMenuItem
-              class="text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
-              onSelect={() => props.onRemove?.()}
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                props.onRemove?.();
+              }}
+              class="rounded-md p-1.5 text-muted-foreground opacity-0 transition-colors hover:bg-accent hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-md:p-2 max-md:opacity-100"
+              title={t("playlist.removeSong")}
+              aria-label={t("playlist.removeSong")}
             >
-              <X class="size-4" />
-              {t("playlist.removeSong")}
-            </ContextMenuItem>
+              <X class="size-3.5 max-md:size-4" />
+            </button>
           </Show>
-          <ContextMenuSeparator />
-          <Show when={props.song.albumId}>
-            <ContextMenuItem
-              onSelect={() => navigate(`/album/${props.song.albumId}`)}
+          <Show when={props.onDragStart}>
+            <span
+              role="button"
+              tabIndex={-1}
+              class="cursor-grab touch-none rounded-md p-1.5 text-muted-foreground opacity-40 transition-opacity hover:bg-accent hover:text-foreground group-hover:opacity-100 active:cursor-grabbing max-md:p-2 max-md:opacity-100"
+              title={t("playlist.dragToReorder")}
+              aria-label={t("playlist.dragToReorder")}
+              onPointerDown={(event) => props.onDragStart?.(event)}
+              onClick={(event) => event.stopPropagation()}
             >
-              <Plus class="size-4" />
-              {t("action.goToAlbum")}
-            </ContextMenuItem>
+              <GripVertical class="size-3.5 max-md:size-4" />
+            </span>
           </Show>
-          <ContextMenuItem onSelect={() => setInfoOpen(true)}>
-            <Info class="size-4" />
-            {t("action.songInfo")}
-          </ContextMenuItem>
-        </ContextMenuContent>
-      </ContextMenu>
-      <SongInfoDialog
-        song={props.song}
-        open={infoOpen()}
-        onOpenChange={setInfoOpen}
-      />
-      <ShareDialog
-        song={props.song}
-        open={shareOpen()}
-        onOpenChange={setShareOpen}
-      />
-    </>
+        </div>
+      </ContextMenuTrigger>
+    </TrackMenu>
   );
 }
 
