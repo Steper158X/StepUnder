@@ -610,6 +610,7 @@ export function PlayerBar(props: {
         </div>
 
         <div class="col-start-2 row-start-1 flex items-center justify-end gap-0.5 md:col-start-auto md:row-start-auto md:gap-1.5">
+          <SleepTimerControl />
           <ControlButton
             label={t("player.lyrics")}
             active={player.lyricsOpen() && player.nowPlayingOpen()}
@@ -639,7 +640,6 @@ export function PlayerBar(props: {
               </span>
             </Show>
           </ControlButton>
-          <SleepTimerControl />
           <div class="flex min-w-0 items-center gap-1.5">
             <ControlButton
               label={t(player.state.muted ? "action.unmute" : "action.mute")}

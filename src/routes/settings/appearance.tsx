@@ -5,9 +5,9 @@ import { isNarrow } from "~/lib/platform";
 import {
   Check,
   Droplet,
-  PanelBottom,
-  RectangleHorizontal,
-  Square,
+  LayoutTemplate,
+  Music,
+  Type,
 } from "lucide-solid";
 import {
   ACCENT_HUES,
@@ -38,10 +38,12 @@ import {
   setGlassBrightness,
   setPlayerLayout,
   setTheme,
+  setTrackSize,
   setUiStyle,
   setWindowEffect,
   setWindowOpacity,
   theme,
+  trackSize,
   uiStyle,
   windowEffect,
   windowOpacity,
@@ -50,6 +52,7 @@ import {
   type CoverShape,
   type PlayerLayout,
   type Theme,
+  type TrackSize,
   type UiStyle,
   type WindowEffect,
 } from "~/state/settings";
@@ -58,6 +61,14 @@ import { Select } from "~/components/ui/select";
 import { Slider } from "~/components/ui/slider";
 import { Switch } from "~/components/ui/switch";
 import { cn } from "~/lib/utils";
+import {
+  AlbumPagingPreview,
+  AppPreview,
+  CoverShapePreview,
+  PreviewChoice,
+  SystemThemePreview,
+  TrackSizePreview,
+} from "./previews";
 import { Row, Segmented, SettingsSection, SettingsSubPage } from "./shared";
 
 const themeOptions: Array<{ value: Theme; key: MessageKey }> = [
@@ -76,31 +87,25 @@ const accentOptions: Array<{ value: Accent; key: MessageKey }> = [
   { value: "pink", key: "settings.accent.pink" },
 ];
 
-const playerLayoutOptions: Array<{
-  value: PlayerLayout;
-  key: MessageKey;
-  icon: typeof PanelBottom;
-}> = [
-  { value: "docked", key: "settings.playerLayout.docked", icon: PanelBottom },
-  {
-    value: "floating",
-    key: "settings.playerLayout.floating",
-    icon: RectangleHorizontal,
-  },
+const playerLayoutOptions: Array<{ value: PlayerLayout; key: MessageKey }> = [
+  { value: "docked", key: "settings.playerLayout.docked" },
+  { value: "floating", key: "settings.playerLayout.floating" },
 ];
 
-const uiStyleOptions: Array<{
-  value: UiStyle;
-  key: MessageKey;
-  icon: typeof Square;
-}> = [
-  { value: "standard", key: "settings.uiStyle.standard", icon: Square },
-  { value: "glass", key: "settings.uiStyle.glass", icon: Droplet },
+const uiStyleOptions: Array<{ value: UiStyle; key: MessageKey }> = [
+  { value: "standard", key: "settings.uiStyle.standard" },
+  { value: "glass", key: "settings.uiStyle.glass" },
 ];
 
 const coverShapeOptions: Array<{ value: CoverShape; key: MessageKey }> = [
   { value: "rounded", key: "settings.coverShape.rounded" },
   { value: "square", key: "settings.coverShape.square" },
+];
+
+const trackSizeOptions: Array<{ value: TrackSize; key: MessageKey }> = [
+  { value: "small", key: "settings.trackSize.small" },
+  { value: "medium", key: "settings.trackSize.medium" },
+  { value: "large", key: "settings.trackSize.large" },
 ];
 
 const albumPagingOptions: Array<{ value: AlbumPaging; key: MessageKey }> = [
@@ -156,95 +161,226 @@ export default function AppearanceSettingsPage() {
     <SettingsSubPage
       title={t("settings.appearance")}
       sections={
-        <Show when={uiStyle() === "glass"}>
-          <SettingsSection
-            title={t("settings.uiStyle.glass")}
-            icon={<Droplet class="size-4" />}
-          >
-            <SliderRow
-              label={t("settings.glassBrightness")}
-              description={t(
-                darkActive()
-                  ? "settings.glassBrightnessHint"
-                  : "settings.glassBrightnessHintLight",
-              )}
-              value={darkActive() ? glassBrightness() : glassBrightnessLight()}
-              max={100}
-              defaultValue={
-                darkActive()
-                  ? DEFAULT_GLASS_BRIGHTNESS
-                  : DEFAULT_GLASS_BRIGHTNESS_LIGHT
-              }
-              onChange={setGlassBrightness}
-            />
-
-            {/* Linux turns backdrop blur off for performance (see app.css). */}
-            <Show when={!isLinux}>
+        <>
+          <Show when={uiStyle() === "glass"}>
+            <SettingsSection
+              title={t("settings.uiStyle.glass")}
+              icon={<Droplet class="size-4" />}
+            >
               <SliderRow
-                label={t("settings.glassBlur")}
-                description={t("settings.glassBlurHint")}
-                value={glassBlur()}
-                max={MAX_GLASS_BLUR}
-                defaultValue={DEFAULT_GLASS_BLUR}
-                onChange={setGlassBlur}
+                label={t("settings.glassBrightness")}
+                description={t(
+                  darkActive()
+                    ? "settings.glassBrightnessHint"
+                    : "settings.glassBrightnessHintLight",
+                )}
+                value={darkActive() ? glassBrightness() : glassBrightnessLight()}
+                max={100}
+                defaultValue={
+                  darkActive()
+                    ? DEFAULT_GLASS_BRIGHTNESS
+                    : DEFAULT_GLASS_BRIGHTNESS_LIGHT
+                }
+                onChange={setGlassBrightness}
               />
-            </Show>
 
-            <Show when={isTauri && isWindows}>
-              <Row
-                label={t("settings.windowEffect")}
-                description={t("settings.windowEffectHint")}
-              >
-                <Segmented
-                  value={windowEffect()}
-                  onChange={setWindowEffect}
-                  options={windowEffectOptions.map((option) => ({
-                    value: option.value,
-                    label: t(option.key),
-                  }))}
-                />
-              </Row>
-
-              <Show when={windowEffect() !== "none"}>
+              {/* Linux turns backdrop blur off for performance (see app.css). */}
+              <Show when={!isLinux}>
                 <SliderRow
-                  label={t("settings.windowOpacity")}
-                  description={t("settings.windowOpacityHint")}
-                  value={windowOpacity()}
-                  max={100}
-                  defaultValue={DEFAULT_WINDOW_OPACITY}
-                  onChange={setWindowOpacity}
+                  label={t("settings.glassBlur")}
+                  description={t("settings.glassBlurHint")}
+                  value={glassBlur()}
+                  max={MAX_GLASS_BLUR}
+                  defaultValue={DEFAULT_GLASS_BLUR}
+                  onChange={setGlassBlur}
                 />
               </Show>
-            </Show>
+
+              <Show when={isTauri && isWindows}>
+                <Row
+                  label={t("settings.windowEffect")}
+                  description={t("settings.windowEffectHint")}
+                >
+                  <Segmented
+                    value={windowEffect()}
+                    onChange={setWindowEffect}
+                    options={windowEffectOptions.map((option) => ({
+                      value: option.value,
+                      label: t(option.key),
+                    }))}
+                  />
+                </Row>
+
+                <Show when={windowEffect() !== "none"}>
+                  <SliderRow
+                    label={t("settings.windowOpacity")}
+                    description={t("settings.windowOpacityHint")}
+                    value={windowOpacity()}
+                    max={100}
+                    defaultValue={DEFAULT_WINDOW_OPACITY}
+                    onChange={setWindowOpacity}
+                  />
+                </Show>
+              </Show>
+            </SettingsSection>
+          </Show>
+
+          {/* Phones always use the floating player bar. */}
+          <Show when={!isNarrow()}>
+            <SettingsSection
+              title={t("settings.group.layout")}
+              icon={<LayoutTemplate class="size-4" />}
+            >
+              <PreviewChoice
+                label={t("settings.playerLayout")}
+                description={t("settings.playerLayoutHint")}
+                value={playerLayout()}
+                onChange={setPlayerLayout}
+                options={playerLayoutOptions.map((option) => ({
+                  value: option.value,
+                  label: t(option.key),
+                  preview: () => (
+                    <AppPreview
+                      dark={darkActive()}
+                      glass={uiStyle() === "glass"}
+                      floating={option.value === "floating"}
+                    />
+                  ),
+                }))}
+              />
+
+              <Row
+                label={t("settings.autoHidePlayer")}
+                description={t("settings.autoHidePlayerHint")}
+                inline
+              >
+                <Switch
+                  checked={autoHidePlayer()}
+                  onChange={setAutoHidePlayer}
+                  label={t("settings.autoHidePlayer")}
+                />
+              </Row>
+            </SettingsSection>
+          </Show>
+
+          <SettingsSection
+            title={t("settings.group.music")}
+            icon={<Music class="size-4" />}
+          >
+            <PreviewChoice
+              label={t("settings.trackSize")}
+              description={t("settings.trackSizeHint")}
+              value={trackSize()}
+              onChange={setTrackSize}
+              options={trackSizeOptions.map((option) => ({
+                value: option.value,
+                label: t(option.key),
+                preview: () => (
+                  <TrackSizePreview size={option.value} shape={coverShape()} />
+                ),
+              }))}
+            />
+
+            <PreviewChoice
+              label={t("settings.coverShape")}
+              description={t("settings.coverShapeHint")}
+              value={coverShape()}
+              onChange={setCoverShape}
+              options={coverShapeOptions.map((option) => ({
+                value: option.value,
+                label: t(option.key),
+                preview: () => (
+                  <CoverShapePreview shape={option.value} />
+                ),
+              }))}
+            />
+
+            <PreviewChoice
+              label={t("settings.albumPaging")}
+              description={t("settings.albumPagingHint")}
+              value={albumPaging()}
+              onChange={setAlbumPaging}
+              options={albumPagingOptions.map((option) => ({
+                value: option.value,
+                label: t(option.key),
+                preview: () => (
+                  <AlbumPagingPreview paging={option.value} shape={coverShape()} />
+                ),
+              }))}
+            />
           </SettingsSection>
-        </Show>
+
+          <SettingsSection
+            title={t("settings.group.text")}
+            icon={<Type class="size-4" />}
+          >
+            <Row label={t("settings.font")} description={t("settings.fontHint")}>
+              <div class="w-full md:w-44">
+                <Select
+                  aria-label={t("settings.font")}
+                  value={font()}
+                  options={FONT_IDS.map((value) => ({
+                    value,
+                    label: FONTS[value].family ?? t("settings.font.system"),
+                  }))}
+                  onChange={(value) => {
+                    if (isFont(value)) setFont(value);
+                  }}
+                />
+              </div>
+            </Row>
+
+            <Row label={t("settings.language")}>
+              <LanguageSwitcher class="max-md:w-full" selectClass="max-md:w-full" />
+            </Row>
+          </SettingsSection>
+        </>
       }
     >
-      <Row label={t("settings.theme")}>
-        <Segmented
-          value={theme()}
-          onChange={setTheme}
-          options={themeOptions.map((option) => ({
-            value: option.value,
-            label: t(option.key),
-          }))}
-        />
-      </Row>
+      <PreviewChoice
+        label={t("settings.theme")}
+        value={theme()}
+        onChange={setTheme}
+        options={themeOptions.map((option) => ({
+          value: option.value,
+          label: t(option.key),
+          preview: () => (
+            <Show
+              when={option.value !== "system"}
+              fallback={
+                <SystemThemePreview
+                  glass={uiStyle() === "glass"}
+                  floating={playerLayout() === "floating"}
+                />
+              }
+            >
+              <AppPreview
+                dark={option.value === "dark"}
+                glass={uiStyle() === "glass"}
+                floating={playerLayout() === "floating"}
+              />
+            </Show>
+          ),
+        }))}
+      />
 
-      <Row
+      <PreviewChoice
         label={t("settings.uiStyle")}
         description={t("settings.uiStyleHint")}
-      >
-        <Segmented
-          value={uiStyle()}
-          onChange={setUiStyle}
-          options={uiStyleOptions.map((option) => ({
-            value: option.value,
-            label: t(option.key),
-            icon: <option.icon class="size-3.5" />,
-          }))}
-        />
-      </Row>
+        value={uiStyle()}
+        onChange={setUiStyle}
+        options={uiStyleOptions.map((option) => ({
+          value: option.value,
+          label: t(option.key),
+          preview: () => (
+            <AppPreview
+              dark={darkActive()}
+              glass={option.value === "glass"}
+              floating={playerLayout() === "floating"}
+            />
+          ),
+        }))}
+      />
 
       <Row label={t("settings.accent")}>
         <div class="flex flex-wrap gap-2">
@@ -273,92 +409,6 @@ export default function AppearanceSettingsPage() {
             )}
           </For>
         </div>
-      </Row>
-
-      <Row
-        label={t("settings.coverShape")}
-        description={t("settings.coverShapeHint")}
-      >
-        <Segmented
-          value={coverShape()}
-          onChange={setCoverShape}
-          options={coverShapeOptions.map((option) => ({
-            value: option.value,
-            label: t(option.key),
-            icon: (
-              <span
-                class={cn(
-                  "size-3 border-[1.5px] border-current",
-                  option.value === "rounded" ? "rounded-[3px]" : "rounded-none",
-                )}
-              />
-            ),
-          }))}
-        />
-      </Row>
-
-      <Row
-        label={t("settings.albumPaging")}
-        description={t("settings.albumPagingHint")}
-      >
-        <Segmented
-          value={albumPaging()}
-          onChange={setAlbumPaging}
-          options={albumPagingOptions.map((option) => ({
-            value: option.value,
-            label: t(option.key),
-          }))}
-        />
-      </Row>
-
-      <Row label={t("settings.font")} description={t("settings.fontHint")}>
-        <div class="w-full md:w-44">
-          <Select
-            aria-label={t("settings.font")}
-            value={font()}
-            options={FONT_IDS.map((value) => ({
-              value,
-              label: FONTS[value].family ?? t("settings.font.system"),
-            }))}
-            onChange={(value) => {
-              if (isFont(value)) setFont(value);
-            }}
-          />
-        </div>
-      </Row>
-
-      {/* Phones always use the floating player bar. */}
-      <Show when={!isNarrow()}>
-        <Row
-          label={t("settings.playerLayout")}
-          description={t("settings.playerLayoutHint")}
-        >
-          <Segmented
-            value={playerLayout()}
-            onChange={setPlayerLayout}
-            options={playerLayoutOptions.map((option) => ({
-              value: option.value,
-              label: t(option.key),
-              icon: <option.icon class="size-3.5" />,
-            }))}
-          />
-        </Row>
-
-        <Row
-          label={t("settings.autoHidePlayer")}
-          description={t("settings.autoHidePlayerHint")}
-          inline
-        >
-          <Switch
-            checked={autoHidePlayer()}
-            onChange={setAutoHidePlayer}
-            label={t("settings.autoHidePlayer")}
-          />
-        </Row>
-      </Show>
-
-      <Row label={t("settings.language")}>
-        <LanguageSwitcher class="max-md:w-full" selectClass="max-md:w-full" />
       </Row>
     </SettingsSubPage>
   );

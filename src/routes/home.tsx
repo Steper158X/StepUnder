@@ -1,6 +1,6 @@
 import { createResource, createSignal, Show } from "solid-js";
 import { LoaderCircle, Music, Play, Shuffle } from "lucide-solid";
-import type { Album } from "~/lib/types";
+import type { Album, Song } from "~/lib/types";
 import type { SubsonicClient } from "~/lib/subsonic";
 import { useServers } from "~/state/servers";
 import { usePlayer } from "~/player/store";
@@ -9,6 +9,7 @@ import { subsonicErrorKey } from "~/lib/subsonic";
 import { toast } from "~/components/toaster";
 import { Page, PageHeader, Section } from "~/components/layout-bits";
 import { AlbumRow } from "~/components/album-card";
+import { SongPicks } from "~/components/song-picks";
 import { EmptyState, ErrorState } from "~/components/common";
 import { Button } from "~/components/ui/button";
 import { Skeleton } from "~/components/ui/select";
@@ -18,6 +19,7 @@ interface HomeData {
   recent: Album[];
   random: Album[];
   starred: Album[];
+  likedSongs: Song[];
 }
 
 async function loadHome(client: SubsonicClient): Promise<HomeData> {
@@ -41,6 +43,10 @@ async function loadHome(client: SubsonicClient): Promise<HomeData> {
     starred:
       starred.status === "fulfilled"
         ? ((starred.value as { albums?: Album[] }).albums ?? [])
+        : [],
+    likedSongs:
+      starred.status === "fulfilled"
+        ? ((starred.value as { songs?: Song[] }).songs ?? [])
         : [],
   };
 }
@@ -158,6 +164,8 @@ export default function HomePage() {
             }
           >
             <div class="space-y-8">
+              <SongPicks liked={data()!.likedSongs} />
+
               <Show when={data()!.newAlbums.length}>
                 <Section title={t("home.recentlyAdded")} href="/albums">
                   <AlbumRow albums={data()!.newAlbums} />

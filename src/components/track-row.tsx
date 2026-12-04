@@ -11,7 +11,7 @@ import type { Song } from "~/lib/types";
 import { usePlayer } from "~/player/store";
 import { useServers } from "~/state/servers";
 import { useDownloads } from "~/state/downloads";
-import { downloadOnStar } from "~/state/settings";
+import { downloadOnStar, trackSize, type TrackSize } from "~/state/settings";
 import { t, type MessageKey } from "~/i18n";
 import { formatTime } from "~/lib/format";
 import { cn } from "~/lib/utils";
@@ -24,6 +24,44 @@ import { Button } from "~/components/ui/button";
 import { ContextMenuTrigger } from "~/components/ui/context-menu";
 import { TrackMenu } from "~/components/track-menu";
 import { VirtualList } from "~/components/virtual-list";
+
+/** Row sizes for lists with album artwork; `estimate` is the row height in px. */
+const COVER_ROWS: Record<
+  TrackSize,
+  {
+    columns: string;
+    cover: string;
+    pixels: number;
+    title: string;
+    subtitle: string;
+    estimate: number;
+  }
+> = {
+  small: {
+    columns: "grid-cols-[2rem_minmax(0,1fr)_auto]",
+    cover: "size-8",
+    pixels: 64,
+    title: "text-sm",
+    subtitle: "text-xs",
+    estimate: 60,
+  },
+  medium: {
+    columns: "grid-cols-[3rem_minmax(0,1fr)_auto]",
+    cover: "size-12",
+    pixels: 96,
+    title: "text-sm",
+    subtitle: "text-xs",
+    estimate: 64,
+  },
+  large: {
+    columns: "grid-cols-[4rem_minmax(0,1fr)_auto]",
+    cover: "size-16",
+    pixels: 128,
+    title: "text-base",
+    subtitle: "text-sm",
+    estimate: 80,
+  },
+};
 
 function TrackLikeButton(props: {
   song: Song;
@@ -153,6 +191,7 @@ export function TrackRow(props: {
   const player = usePlayer();
   const isCurrent = () => player.isCurrent(props.song.id);
   const isPlaying = () => isCurrent() && player.state.playing;
+  const size = () => COVER_ROWS[props.showCover ? trackSize() : "small"];
 
   function play() {
     player.playSong(props.song, props.context, props.sourceName);
@@ -195,7 +234,7 @@ export function TrackRow(props: {
         class={cn(
           "group relative grid cursor-pointer items-center gap-2 rounded-md px-1.5 py-2 transition-colors hover:bg-accent/60 sm:gap-3 sm:px-2 sm:py-1.5",
           props.showCover
-            ? "grid-cols-[2rem_minmax(0,1fr)_auto]"
+            ? size().columns
             : "grid-cols-[1.75rem_minmax(0,1fr)_auto]",
           isCurrent() && "bg-accent/40",
           props.dragging && "bg-accent/70 opacity-60",
@@ -210,7 +249,12 @@ export function TrackRow(props: {
           else if (!player.state.playing) player.play();
         }}
       >
-        <div class="flex items-center justify-center">
+        <div
+          class={cn(
+            "flex items-center justify-center",
+            props.showCover && size().cover,
+          )}
+        >
           <Show
             when={props.showCover && props.song.coverArt}
             fallback={
@@ -256,14 +300,14 @@ export function TrackRow(props: {
                 if (isCurrent()) player.toggle();
                 else play();
               }}
-              class="relative size-8 overflow-hidden rounded"
+              class="relative size-full overflow-hidden rounded"
               aria-label={t(isPlaying() ? "action.pause" : "action.play")}
             >
               <Cover
                 coverArtId={props.song.coverArt}
-                size={64}
+                size={size().pixels}
                 alt={props.song.album ?? props.song.title}
-                class="size-8 rounded"
+                class="size-full rounded"
               />
               <Show when={isCurrent()}>
                 <span class="absolute inset-0 flex items-center justify-center bg-black/50">
@@ -277,14 +321,20 @@ export function TrackRow(props: {
         <div class="min-w-0">
           <p
             class={cn(
-              "truncate text-sm font-medium",
+              "truncate font-medium",
+              size().title,
               isCurrent() && "text-primary",
             )}
             title={props.song.title}
           >
             {props.song.title}
           </p>
-          <p class="flex min-w-0 items-center truncate text-xs text-muted-foreground">
+          <p
+            class={cn(
+              "flex min-w-0 items-center truncate text-muted-foreground",
+              size().subtitle,
+            )}
+          >
             {subtitle()}
           </p>
         </div>
@@ -444,7 +494,7 @@ export function TrackList(props: {
       }}
       class={props.class}
       items={props.songs}
-      estimateSize={60}
+      estimateSize={COVER_ROWS[props.showCover ? trackSize() : "small"].estimate}
       pinnedIndex={drag()?.from}
     >
       {(song, index) => (

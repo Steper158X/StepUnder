@@ -63,6 +63,11 @@ export type PlayerLayout = "docked" | "floating";
 /** Corners of album and playlist artwork: rounded, or square. */
 export type CoverShape = "rounded" | "square";
 
+/** Size of track rows that show album artwork. */
+export type TrackSize = "small" | "medium" | "large";
+
+const TRACK_SIZES: readonly TrackSize[] = ["small", "medium", "large"];
+
 /** Surface style: solid panels, or translucent "liquid glass" panels. */
 export type UiStyle = "standard" | "glass";
 
@@ -141,6 +146,7 @@ const playerLayout = (): PlayerLayout =>
   isNarrow() ? "floating" : savedPlayerLayoutSignal();
 const [uiStyle, setUiStyleSignal] = createSignal<UiStyle>("standard");
 const [coverShape, setCoverShapeSignal] = createSignal<CoverShape>("rounded");
+const [trackSize, setTrackSizeSignal] = createSignal<TrackSize>("small");
 const [albumPaging, setAlbumPagingSignal] = createSignal<AlbumPaging>("pages");
 const [sidebarCollapsed, setSidebarCollapsedSignal] = createSignal(false);
 /** Wider windows: hide the player bar while the queue is empty. */
@@ -214,6 +220,7 @@ export {
   playerLayout,
   uiStyle,
   coverShape,
+  trackSize,
   albumPaging,
   sidebarCollapsed,
   sidebarAnimated,
@@ -385,6 +392,7 @@ export async function initSettings(): Promise<void> {
     savedAlbumPaging,
     savedSidebarCollapsed,
     savedAutoHidePlayer,
+    savedTrackSize,
   ] = await Promise.all([
     readSetting<Theme>("theme", "dark"),
     readSetting<boolean>("scrobble", true),
@@ -423,6 +431,7 @@ export async function initSettings(): Promise<void> {
     readSetting<AlbumPaging>("albumPaging", "pages"),
     readSetting<boolean>("sidebarCollapsed", false),
     readSetting<boolean>("autoHidePlayer", true),
+    readSetting<TrackSize>("trackSize", "small"),
   ]);
 
   const nextTheme: Theme =
@@ -496,6 +505,9 @@ export async function initSettings(): Promise<void> {
   const nextCoverShape: CoverShape =
     savedCoverShape === "square" ? "square" : "rounded";
   setCoverShapeSignal(nextCoverShape);
+  setTrackSizeSignal(
+    TRACK_SIZES.includes(savedTrackSize) ? savedTrackSize : "small",
+  );
   setAlbumPagingSignal(savedAlbumPaging === "scroll" ? "scroll" : "pages");
   setSidebarCollapsedSignal(savedSidebarCollapsed === true);
   setAutoHidePlayerSignal(savedAutoHidePlayer !== false);
@@ -592,6 +604,11 @@ export function setCoverShape(value: CoverShape): void {
   setCoverShapeSignal(value);
   applyCoverShape(value);
   void writeSetting("coverShape", value);
+}
+
+export function setTrackSize(value: TrackSize): void {
+  setTrackSizeSignal(value);
+  void writeSetting("trackSize", value);
 }
 
 export function setAlbumPaging(value: AlbumPaging): void {
