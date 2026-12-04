@@ -88,6 +88,8 @@ export const es: PartialMessages = {
   "action.minimize": "Minimizar",
   "action.maximize": "Maximizar",
   "action.restore": "Restaurar",
+  "action.expandSidebar": "Expandir barra lateral",
+  "action.collapseSidebar": "Contraer barra lateral",
 
   "common.loading": "Cargando…",
   "common.error": "Algo salió mal",
@@ -335,6 +337,8 @@ export const es: PartialMessages = {
   "settings.playerLayoutHint": "Fija la barra del reproductor abajo o déjala flotante.",
   "settings.playerLayout.docked": "Fija",
   "settings.playerLayout.floating": "Flotante",
+  "settings.autoHidePlayer": "Ocultar la barra automáticamente",
+  "settings.autoHidePlayerHint": "Oculta la barra del reproductor cuando la cola está vacía.",
   "settings.coverShape": "Esquinas de portadas",
   "settings.coverShapeHint": "Muestra las portadas de álbumes y listas con esquinas redondeadas o rectas.",
   "settings.coverShape.rounded": "Redondeadas",

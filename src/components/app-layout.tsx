@@ -1,7 +1,7 @@
 import { A, Navigate, useLocation, type RouteSectionProps } from "@solidjs/router";
 import { Show, createEffect, createSignal, lazy, onCleanup } from "solid-js";
 import { useServers } from "~/state/servers";
-import { playerLayout, uiStyle } from "~/state/settings";
+import { autoHidePlayer, playerLayout, uiStyle } from "~/state/settings";
 import { usePlayer } from "~/player/store";
 import { t } from "~/i18n";
 import { MobileNav, Sidebar } from "~/components/sidebar";
@@ -54,6 +54,7 @@ function GlassBackdrop() {
 
 export function AppLayout(props: RouteSectionProps) {
   const servers = useServers();
+  const player = usePlayer();
   const location = useLocation();
   const floating = () => playerLayout() === "floating";
   const [bar, setBar] = createSignal<HTMLDivElement>();
@@ -63,7 +64,8 @@ export function AppLayout(props: RouteSectionProps) {
   // (plus the gap below it) through `--player-space`.
   createEffect(() => {
     const element = bar();
-    if (!floating() || !element) {
+    const hidden = autoHidePlayer() && player.state.queue.length === 0;
+    if (!floating() || !element || hidden) {
       setBarSpace(0);
       return;
     }
@@ -90,8 +92,10 @@ export function AppLayout(props: RouteSectionProps) {
           />
         }
       >
+        {/* `clip`, not `hidden`: panels wait past the edges, and focus or
+            scrollIntoView could otherwise scroll the whole layout to them. */}
         <div
-          class="relative flex h-full flex-col overflow-hidden"
+          class="relative flex h-full flex-col overflow-clip"
           style={
             floating() ? { "--player-space": `${barSpace()}px` } : undefined
           }

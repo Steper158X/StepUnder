@@ -86,6 +86,8 @@ export const en = {
   "action.minimize": "Minimize",
   "action.maximize": "Maximize",
   "action.restore": "Restore",
+  "action.expandSidebar": "Expand sidebar",
+  "action.collapseSidebar": "Collapse sidebar",
 
   "common.loading": "Loading…",
   "common.error": "Something went wrong",
@@ -333,6 +335,8 @@ export const en = {
   "settings.playerLayoutHint": "Pin the player bar to the bottom or float it.",
   "settings.playerLayout.docked": "Docked",
   "settings.playerLayout.floating": "Floating",
+  "settings.autoHidePlayer": "Auto-hide player bar",
+  "settings.autoHidePlayerHint": "Hide the player bar while the queue is empty.",
   "settings.coverShape": "Cover corners",
   "settings.coverShapeHint": "Show album and playlist artwork with rounded or square corners.",
   "settings.coverShape.rounded": "Rounded",

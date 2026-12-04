@@ -8,6 +8,8 @@ import {
   House,
   Library,
   ListMusic,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Tags,
@@ -25,6 +27,12 @@ import {
 import { Logo } from "~/components/logo";
 import { cn } from "~/lib/utils";
 import { holdKeyboardFocus } from "~/lib/keyboard";
+import { isNarrow } from "~/lib/platform";
+import {
+  sidebarAnimated,
+  sidebarCollapsed,
+  toggleSidebar,
+} from "~/state/settings";
 
 const navItems = [
   { href: "/search", labelKey: "nav.search" as MessageKey, icon: Search },
@@ -62,55 +70,67 @@ function NavLink(props: {
       href={props.href}
       end={props.end}
       onClick={() => props.onNavigate?.()}
+      title={sidebarCollapsed() ? props.label : undefined}
       activeClass="bg-accent text-foreground"
       inactiveClass="text-muted-foreground"
-      class="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/60 hover:text-foreground max-md:py-2.5"
+      class="flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-accent/60 hover:text-foreground max-md:py-2.5"
     >
-      <Icon class="size-4" />
-      {props.label}
+      <Icon class="size-4 shrink-0" />
+      <span class="sidebar-label">{props.label}</span>
     </A>
   );
 }
 
-function Brand() {
-  return (
-    <div class="flex min-w-0 flex-1 items-center gap-2.5">
-      <Logo class="size-8 shrink-0 rounded-lg shadow-sm" />
-      <div class="min-w-0 leading-tight">
-        <p class="truncate text-sm font-semibold">{t("app.name")}</p>
-        <p class="truncate text-[10px] text-muted-foreground">
-          {t("app.tagline")}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/** "⋯" menu beside the brand holding Profile and Settings. */
-function BrandMenu(props: { onNavigate?: () => void }) {
+/**
+ * The logo, name and "⋯" are one button. Its menu (Profile, Settings and the
+ * collapse toggle) opens to the right of the sidebar.
+ */
+function BrandMenu() {
   const navigate = useNavigate();
-  const go = (href: string) => {
-    props.onNavigate?.();
-    navigate(href);
-  };
 
   return (
-    <DropdownMenu placement="bottom-end">
-      <DropdownMenuTrigger
-        class="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[expanded]:bg-accent data-[expanded]:text-foreground"
-        aria-label={t("action.more")}
-        title={t("action.more")}
-      >
-        <Ellipsis class="size-4" />
-      </DropdownMenuTrigger>
+    // The gutter spans the header's own padding, so the menu clears the sidebar.
+    <DropdownMenu placement="right-start" gutter={14}>
+      <div class="shrink-0 px-2 py-1.5">
+        <DropdownMenuTrigger
+          class="block w-full cursor-pointer overflow-hidden rounded-lg text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[expanded]:bg-accent"
+          aria-label={t("action.openMenu")}
+          title={t("action.openMenu")}
+        >
+          {/* Fixed width: the collapsing sidebar clips it, never squeezes it. */}
+          <div class="sidebar-brand flex h-11 w-[calc(14rem-18px)] items-center gap-2.5 px-2">
+            <Logo class="size-8 shrink-0 rounded-lg shadow-sm" />
+            <div class="sidebar-brand-details flex min-w-0 flex-1 items-center justify-between gap-1">
+              <div class="min-w-0 leading-tight">
+                <p class="truncate text-sm font-semibold">{t("app.name")}</p>
+                <p class="truncate text-[10px] text-muted-foreground">
+                  {t("app.tagline")}
+                </p>
+              </div>
+              <Ellipsis class="size-4 shrink-0 text-muted-foreground" />
+            </div>
+          </div>
+        </DropdownMenuTrigger>
+      </div>
       <DropdownMenuContent>
-        <DropdownMenuItem onSelect={() => go("/profile")}>
+        <DropdownMenuItem onSelect={() => navigate("/profile")}>
           <UserRound />
           {t("nav.profile")}
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => go("/settings")}>
+        <DropdownMenuItem onSelect={() => navigate("/settings")}>
           <Settings />
           {t("nav.settings")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={toggleSidebar}>
+          <Show when={sidebarCollapsed()} fallback={<PanelLeftClose />}>
+            <PanelLeftOpen />
+          </Show>
+          {t(
+            sidebarCollapsed()
+              ? "action.expandSidebar"
+              : "action.collapseSidebar",
+          )}
+          <span class="ml-auto pl-4 text-xs text-muted-foreground">Ctrl+B</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -220,6 +240,17 @@ export function Sidebar() {
       if (target?.closest("input, textarea, select, [contenteditable='true']")) {
         return;
       }
+      if (
+        event.code === "KeyB" &&
+        (event.ctrlKey || event.metaKey) &&
+        !event.altKey &&
+        !event.shiftKey &&
+        !isNarrow()
+      ) {
+        event.preventDefault();
+        if (!event.repeat) toggleSidebar();
+        return;
+      }
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (event.code === "Space") {
         event.preventDefault();
@@ -245,12 +276,12 @@ export function Sidebar() {
   });
 
   return (
-    <aside class="glass-bar glass-inset mb-[var(--player-space,0px)] hidden w-56 shrink-0 flex-col border-r border-border/60 bg-card/25 md:flex">
-      <div class="flex h-14 items-center justify-between gap-1 pl-4 pr-2">
-        <Brand />
-        <BrandMenu />
-      </div>
-
+    <aside
+      class="app-sidebar glass-bar glass-inset mb-[var(--player-space,0px)] hidden w-56 shrink-0 flex-col overflow-clip border-r border-border/60 bg-card/25 md:flex"
+      data-collapsed={sidebarCollapsed() ? "" : undefined}
+      data-animated={sidebarAnimated() ? "" : undefined}
+    >
+      <BrandMenu />
       <NavSections />
     </aside>
   );

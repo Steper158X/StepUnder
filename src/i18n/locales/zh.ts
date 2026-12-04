@@ -88,6 +88,8 @@ export const zh: PartialMessages = {
   "action.minimize": "最小化",
   "action.maximize": "最大化",
   "action.restore": "还原",
+  "action.expandSidebar": "展开侧边栏",
+  "action.collapseSidebar": "折叠侧边栏",
 
   "common.loading": "加载中…",
   "common.error": "出了点问题",
@@ -332,6 +334,8 @@ export const zh: PartialMessages = {
   "settings.playerLayoutHint": "将播放栏固定在底部或悬浮显示。",
   "settings.playerLayout.docked": "固定",
   "settings.playerLayout.floating": "悬浮",
+  "settings.autoHidePlayer": "自动隐藏播放栏",
+  "settings.autoHidePlayerHint": "队列为空时隐藏播放栏。",
   "settings.coverShape": "封面圆角",
   "settings.coverShapeHint": "以圆角或直角显示专辑和歌单封面。",
   "settings.coverShape.rounded": "圆角",

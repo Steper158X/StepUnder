@@ -19,6 +19,7 @@ import {
   VolumeX,
 } from "lucide-solid";
 import { usePlayer } from "~/player/store";
+import { autoHidePlayer } from "~/state/settings";
 import { nextSleepTime, type SleepTimeDraft } from "~/player/sleep-timer";
 import { useServers } from "~/state/servers";
 import { useDownloads } from "~/state/downloads";
@@ -317,7 +318,7 @@ export function PlayerBar(props: {
     <div
       ref={props.ref}
       class={cn(
-        "shrink-0",
+        "player-bar shrink-0",
         // The phone full screen player brings its own controls.
         player.nowPlayingOpen() && "max-md:hidden",
         // Phones show no bar until something is loaded.
@@ -326,6 +327,11 @@ export function PlayerBar(props: {
           ? "glass-panel absolute inset-x-2 bottom-2 z-10 animate-fade-in rounded-2xl border border-border/50 bg-card/55 shadow-2xl shadow-black/30 backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color] duration-300 focus-within:border-border/80 focus-within:bg-card/85 hover:border-border/80 hover:bg-card/85 md:inset-x-3 md:bottom-3"
           : "glass-bar border-t border-border/60 bg-card/50 backdrop-blur",
       )}
+      data-layout={props.floating ? "floating" : "docked"}
+      // Wider windows slide the bar away until there is something to play.
+      data-hidden={
+        autoHidePlayer() && player.state.queue.length === 0 ? "" : undefined
+      }
     >
       {/* Phones: tapping the track opens the full screen player. */}
       <div class="relative overflow-hidden rounded-[inherit] md:hidden">

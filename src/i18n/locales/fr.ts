@@ -88,6 +88,8 @@ export const fr: PartialMessages = {
   "action.minimize": "Réduire",
   "action.maximize": "Agrandir",
   "action.restore": "Restaurer",
+  "action.expandSidebar": "Déplier la barre latérale",
+  "action.collapseSidebar": "Replier la barre latérale",
 
   "common.loading": "Chargement…",
   "common.error": "Une erreur s’est produite",
@@ -335,6 +337,8 @@ export const fr: PartialMessages = {
   "settings.playerLayoutHint": "Ancrez la barre du lecteur en bas ou laissez-la flotter.",
   "settings.playerLayout.docked": "Ancrée",
   "settings.playerLayout.floating": "Flottante",
+  "settings.autoHidePlayer": "Masquer la barre automatiquement",
+  "settings.autoHidePlayerHint": "Masque la barre du lecteur lorsque la file d’attente est vide.",
   "settings.coverShape": "Coins des pochettes",
   "settings.coverShapeHint": "Affiche les pochettes d’albums et de playlists avec des coins arrondis ou carrés.",
   "settings.coverShape.rounded": "Arrondis",

@@ -142,6 +142,11 @@ const playerLayout = (): PlayerLayout =>
 const [uiStyle, setUiStyleSignal] = createSignal<UiStyle>("standard");
 const [coverShape, setCoverShapeSignal] = createSignal<CoverShape>("rounded");
 const [albumPaging, setAlbumPagingSignal] = createSignal<AlbumPaging>("pages");
+const [sidebarCollapsed, setSidebarCollapsedSignal] = createSignal(false);
+/** Wider windows: hide the player bar while the queue is empty. */
+const [autoHidePlayer, setAutoHidePlayerSignal] = createSignal(true);
+/** Set by the first toggle, so restoring the saved state does not animate. */
+const [sidebarAnimated, setSidebarAnimated] = createSignal(false);
 const [glassBrightness, setGlassBrightnessSignal] = createSignal(
   DEFAULT_GLASS_BRIGHTNESS,
 );
@@ -210,6 +215,9 @@ export {
   uiStyle,
   coverShape,
   albumPaging,
+  sidebarCollapsed,
+  sidebarAnimated,
+  autoHidePlayer,
   glassBrightness,
   glassBrightnessLight,
   darkActive,
@@ -375,6 +383,8 @@ export async function initSettings(): Promise<void> {
     savedCoverCacheMaxDays,
     savedCoverShape,
     savedAlbumPaging,
+    savedSidebarCollapsed,
+    savedAutoHidePlayer,
   ] = await Promise.all([
     readSetting<Theme>("theme", "dark"),
     readSetting<boolean>("scrobble", true),
@@ -411,6 +421,8 @@ export async function initSettings(): Promise<void> {
     readSetting<number>("coverCacheMaxDays", DEFAULT_COVER_CACHE_MAX_DAYS),
     readSetting<CoverShape>("coverShape", "rounded"),
     readSetting<AlbumPaging>("albumPaging", "pages"),
+    readSetting<boolean>("sidebarCollapsed", false),
+    readSetting<boolean>("autoHidePlayer", true),
   ]);
 
   const nextTheme: Theme =
@@ -485,6 +497,8 @@ export async function initSettings(): Promise<void> {
     savedCoverShape === "square" ? "square" : "rounded";
   setCoverShapeSignal(nextCoverShape);
   setAlbumPagingSignal(savedAlbumPaging === "scroll" ? "scroll" : "pages");
+  setSidebarCollapsedSignal(savedSidebarCollapsed === true);
+  setAutoHidePlayerSignal(savedAutoHidePlayer !== false);
   const nextGlassBrightness = clampSetting(
     savedGlassBrightness,
     100,
@@ -583,6 +597,18 @@ export function setCoverShape(value: CoverShape): void {
 export function setAlbumPaging(value: AlbumPaging): void {
   setAlbumPagingSignal(value);
   void writeSetting("albumPaging", value);
+}
+
+export function setAutoHidePlayer(value: boolean): void {
+  setAutoHidePlayerSignal(value);
+  void writeSetting("autoHidePlayer", value);
+}
+
+export function toggleSidebar(): void {
+  const collapsed = !sidebarCollapsed();
+  setSidebarAnimated(true);
+  setSidebarCollapsedSignal(collapsed);
+  void writeSetting("sidebarCollapsed", collapsed);
 }
 
 /** Updates the look live; pass `save: false` while a slider is still dragging. */

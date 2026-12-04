@@ -88,6 +88,8 @@ export const th: Record<MessageKey, string> = {
   "action.minimize": "ย่อหน้าต่าง",
   "action.maximize": "ขยายหน้าต่าง",
   "action.restore": "คืนขนาดหน้าต่าง",
+  "action.expandSidebar": "ขยายแถบข้าง",
+  "action.collapseSidebar": "ย่อแถบข้าง",
 
   "common.loading": "กำลังโหลด…",
   "common.error": "เกิดข้อผิดพลาด",
@@ -333,6 +335,8 @@ export const th: Record<MessageKey, string> = {
   "settings.playerLayoutHint": "ติดแถบเล่นเพลงไว้ขอบล่าง หรือให้ลอย",
   "settings.playerLayout.docked": "ติดขอบล่าง",
   "settings.playerLayout.floating": "ลอย",
+  "settings.autoHidePlayer": "ซ่อนแถบเล่นเพลงอัตโนมัติ",
+  "settings.autoHidePlayerHint": "ซ่อนแถบเล่นเพลงเมื่อไม่มีเพลงในคิว",
   "settings.coverShape": "มุมภาพปก",
   "settings.coverShapeHint": "แสดงภาพปกอัลบั้มและเพลย์ลิสต์แบบมุมโค้งหรือมุมเหลี่ยม",
   "settings.coverShape.rounded": "มุมโค้ง",

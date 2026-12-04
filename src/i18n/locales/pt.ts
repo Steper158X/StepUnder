@@ -88,6 +88,8 @@ export const pt: PartialMessages = {
   "action.minimize": "Minimizar",
   "action.maximize": "Maximizar",
   "action.restore": "Restaurar",
+  "action.expandSidebar": "Expandir barra lateral",
+  "action.collapseSidebar": "Recolher barra lateral",
 
   "common.loading": "Carregando…",
   "common.error": "Algo deu errado",
@@ -335,6 +337,8 @@ export const pt: PartialMessages = {
   "settings.playerLayoutHint": "Fixe a barra do player na parte inferior ou deixe-a flutuante.",
   "settings.playerLayout.docked": "Fixa",
   "settings.playerLayout.floating": "Flutuante",
+  "settings.autoHidePlayer": "Ocultar a barra automaticamente",
+  "settings.autoHidePlayerHint": "Oculta a barra do player quando a fila está vazia.",
   "settings.coverShape": "Cantos das capas",
   "settings.coverShapeHint": "Mostra as capas de álbuns e playlists com cantos arredondados ou retos.",
   "settings.coverShape.rounded": "Arredondados",

@@ -20,6 +20,7 @@ import {
   MAX_GLASS_BLUR,
   accent,
   albumPaging,
+  autoHidePlayer,
   coverShape,
   darkActive,
   font,
@@ -30,6 +31,7 @@ import {
   playerLayout,
   setAccent,
   setAlbumPaging,
+  setAutoHidePlayer,
   setCoverShape,
   setFont,
   setGlassBlur,
@@ -54,6 +56,7 @@ import {
 import { isLinux, isTauri, isWindows } from "~/lib/platform";
 import { Select } from "~/components/ui/select";
 import { Slider } from "~/components/ui/slider";
+import { Switch } from "~/components/ui/switch";
 import { cn } from "~/lib/utils";
 import { Row, Segmented, SettingsSection, SettingsSubPage } from "./shared";
 
@@ -338,6 +341,18 @@ export default function AppearanceSettingsPage() {
               label: t(option.key),
               icon: <option.icon class="size-3.5" />,
             }))}
+          />
+        </Row>
+
+        <Row
+          label={t("settings.autoHidePlayer")}
+          description={t("settings.autoHidePlayerHint")}
+          inline
+        >
+          <Switch
+            checked={autoHidePlayer()}
+            onChange={setAutoHidePlayer}
+            label={t("settings.autoHidePlayer")}
           />
         </Row>
       </Show>

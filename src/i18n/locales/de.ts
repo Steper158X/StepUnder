@@ -88,6 +88,8 @@ export const de: PartialMessages = {
   "action.minimize": "Minimieren",
   "action.maximize": "Maximieren",
   "action.restore": "Wiederherstellen",
+  "action.expandSidebar": "Seitenleiste ausklappen",
+  "action.collapseSidebar": "Seitenleiste einklappen",
 
   "common.loading": "Wird geladen…",
   "common.error": "Etwas ist schiefgelaufen",
@@ -335,6 +337,8 @@ export const de: PartialMessages = {
   "settings.playerLayoutHint": "Player-Leiste unten anheften oder schweben lassen.",
   "settings.playerLayout.docked": "Angedockt",
   "settings.playerLayout.floating": "Schwebend",
+  "settings.autoHidePlayer": "Player-Leiste automatisch ausblenden",
+  "settings.autoHidePlayerHint": "Blendet die Player-Leiste aus, solange die Warteschlange leer ist.",
   "settings.coverShape": "Cover-Ecken",
   "settings.coverShapeHint": "Album- und Playlist-Cover mit abgerundeten oder eckigen Ecken anzeigen.",
   "settings.coverShape.rounded": "Abgerundet",

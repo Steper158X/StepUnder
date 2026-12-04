@@ -527,9 +527,22 @@ html[data-platform="linux"] .player-progress {
     transparent;
 }
 
+@supports selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -768,6 +781,113 @@ html[data-platform="linux"] .player-progress {
   .side-column,
   .side-queue,
   .side-column[data-queue="open"] .side-queue {
+    transition: none;
+  }
+}
+
+/*
+ * The sidebar collapses to a column of icons. Labels fade and get clipped
+ * rather than wrapping, and the icons stay where they are. `margin-bottom`
+ * follows a floating player bar as it comes and goes.
+ */
+.app-sidebar {
+  transition: margin-bottom 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.app-sidebar[data-animated] {
+  transition:
+    width 320ms cubic-bezier(0.32, 0.72, 0, 1),
+    margin-bottom 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.app-sidebar[data-animated] :is(.sidebar-label, .sidebar-brand-details) {
+  transition:
+    opacity 200ms ease-out,
+    visibility 200ms;
+}
+
+.app-sidebar[data-animated] .sidebar-brand {
+  transition: padding-left 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* One 36px square per link, 8px on each side, plus the border. */
+.app-sidebar[data-collapsed] {
+  width: 53px;
+}
+
+html[data-style="glass"] .app-sidebar[data-collapsed] {
+  width: 54px;
+}
+
+.app-sidebar[data-collapsed] .sidebar-brand {
+  padding-left: 2px;
+}
+
+.app-sidebar[data-collapsed] .sidebar-label {
+  opacity: 0;
+}
+
+.app-sidebar[data-collapsed] .sidebar-brand-details {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/*
+ * The right column and the player bar hide by sliding past the window's edge
+ * at full size, so nothing inside them reflows. `visibility` flips at the end
+ * and keeps hidden controls out of the tab order.
+ */
+.app-side-panel {
+  transition:
+    margin 320ms cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 240ms ease-out,
+    visibility 320ms;
+}
+
+.app-side-panel[data-hidden] {
+  margin-right: -22rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+html[data-style="glass"] .app-side-panel[data-hidden] {
+  margin-right: -22.5rem;
+}
+
+/* Phones hide the bar on their own (see player-bar.tsx). */
+@media (min-width: 48rem) {
+  .player-bar {
+    transition:
+      margin-bottom 320ms cubic-bezier(0.32, 0.72, 0, 1),
+      transform 320ms cubic-bezier(0.32, 0.72, 0, 1),
+      opacity 240ms ease-out,
+      visibility 320ms,
+      background-color 300ms,
+      border-color 300ms;
+  }
+
+  .player-bar[data-hidden] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Its height plus the top border, so the page grows into the space. */
+  .player-bar[data-hidden][data-layout="docked"] {
+    margin-bottom: -93px;
+  }
+
+  .player-bar[data-hidden][data-layout="floating"] {
+    transform: translateY(calc(100% + 1rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar,
+  .app-sidebar[data-animated],
+  .app-sidebar[data-animated] :is(.sidebar-label, .sidebar-brand-details),
+  .app-sidebar[data-animated] .sidebar-brand,
+  .app-side-panel,
+  .player-bar {
     transition: none;
   }
 }

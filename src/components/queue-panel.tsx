@@ -2,6 +2,7 @@ import {
   For,
   Show,
   createEffect,
+  createMemo,
   createSignal,
   on,
   onCleanup,
@@ -15,7 +16,7 @@ import {
   X,
 } from "lucide-solid";
 import { usePlayer } from "~/player/store";
-import { sideLyrics } from "~/state/settings";
+import { autoHidePlayer, sideLyrics } from "~/state/settings";
 import { LyricsPanel } from "~/components/now-playing";
 import { t } from "~/i18n";
 import { formatTime } from "~/lib/format";
@@ -94,26 +95,50 @@ function QueueSheet() {
   );
 }
 
+/** Stays true a little after `shown` ends, so content can slide out. */
+function lingering(shown: () => boolean) {
+  const [held, setHeld] = createSignal(false);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  createEffect(
+    on(shown, (value) => {
+      clearTimeout(timer);
+      if (value) setHeld(true);
+      else timer = setTimeout(() => setHeld(false), 340);
+    }),
+  );
+  onCleanup(() => clearTimeout(timer));
+
+  return () => shown() || held();
+}
+
 function SidePanel() {
   const player = usePlayer();
-  const lyricsShown = () => sideLyrics() && player.current() !== null;
-  const open = () => player.queueOpen() || lyricsShown();
+  const lyricsShown = createMemo(
+    () => sideLyrics() && player.current() !== null,
+  );
+  // The button that opens the queue is on the player bar, so an empty queue
+  // hides along with the bar.
+  const queueShown = createMemo(
+    () =>
+      player.queueOpen() &&
+      (!autoHidePlayer() || player.state.queue.length > 0),
+  );
+  const open = () => queueShown() || lyricsShown();
+  const lyricsMounted = lingering(lyricsShown);
+  const queueMounted = lingering(queueShown);
 
   return (
     <aside
-      class={cn(
-        "flex shrink-0 flex-col overflow-hidden transition-[width] duration-200 ease-out",
-        open()
-          ? "glass-bar glass-inset w-[22rem] border-l md:mb-[var(--player-space,0px)] border-border/60 bg-card/25"
-          : "w-0 border-l-0",
-      )}
+      class="app-side-panel glass-bar glass-inset flex w-[22rem] shrink-0 flex-col overflow-hidden border-l border-border/60 bg-card/25 md:mb-[var(--player-space,0px)]"
+      data-hidden={open() ? undefined : ""}
       inert={open() ? undefined : true}
       aria-label={t("player.queue")}
     >
       <Show
-        when={lyricsShown()}
+        when={lyricsMounted()}
         fallback={
-          <Show when={player.queueOpen()}>
+          <Show when={queueMounted()}>
             <QueueList />
           </Show>
         }
@@ -127,7 +152,7 @@ function SidePanel() {
             class="side-queue min-h-0 overflow-hidden border-t border-border/60"
             inert={player.queueOpen() ? undefined : true}
           >
-            <Show when={player.queueOpen()}>
+            <Show when={queueMounted()}>
               <QueueList />
             </Show>
           </div>
