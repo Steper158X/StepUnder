@@ -21,7 +21,7 @@ import {
   ContextMenuTrigger,
 } from "~/components/ui/context-menu";
 import { cn } from "~/lib/utils";
-import { isMobile } from "~/lib/platform";
+import { isLinux, isMobile } from "~/lib/platform";
 
 export function AlbumCard(props: { album: Album; class?: string; size?: number }) {
   const servers = useServers();
@@ -59,13 +59,25 @@ export function AlbumCard(props: { album: Album; class?: string; size?: number }
         as="div"
         class={cn("glass-tile group w-40 shrink-0", props.class)}
       >
-        <div class="glass-cover relative isolate aspect-square overflow-hidden rounded-lg bg-muted shadow-sm ring-1 ring-black/5 group-hover:[transform:translateZ(0)]">
+        {/* WebKitGTK draws a cover that has its own layer over the play button
+            once the button's fade ends, so on Linux the cover stays flat and the
+            button keeps the layer instead. */}
+        <div
+          class={cn(
+            "glass-cover relative isolate aspect-square overflow-hidden rounded-lg bg-muted shadow-sm ring-1 ring-black/5",
+            !isLinux && "group-hover:[transform:translateZ(0)]",
+          )}
+        >
           <A href={`/album/${props.album.id}`} class="block size-full">
             <Cover
               coverArtId={props.album.coverArt ?? props.album.id}
               size={props.size ?? 320}
               alt={props.album.name}
-              class="size-full transition-transform duration-300 group-hover:scale-[1.03] group-hover:will-change-transform"
+              class={cn(
+                "size-full",
+                !isLinux &&
+                  "transition-transform duration-300 group-hover:scale-[1.03] group-hover:will-change-transform",
+              )}
               iconClass="size-8"
             />
           </A>
@@ -75,7 +87,10 @@ export function AlbumCard(props: { album: Album; class?: string; size?: number }
             <button
               type="button"
               onClick={(event) => void playAlbum(event)}
-              class="glass-button absolute bottom-2 right-2 z-[2] flex size-9 translate-y-1.5 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-all duration-200 hover:scale-105 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100"
+              class={cn(
+                "glass-button absolute bottom-2 right-2 z-[2] flex size-9 translate-y-1.5 items-center justify-center rounded-full bg-primary text-primary-foreground opacity-0 shadow-lg transition-all duration-200 hover:scale-105 group-hover:translate-y-0 group-hover:opacity-100 focus-visible:translate-y-0 focus-visible:opacity-100",
+                isLinux && "group-hover:will-change-transform",
+              )}
               aria-label={`${t("action.play")} ${props.album.name}`}
             >
               <Show
