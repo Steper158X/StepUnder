@@ -247,7 +247,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   let mpvLoaded = false;
   // mpv renames its mixer entry for every file it loads, even when playback
   // never pauses between tracks, so each load needs its own claim.
-  let mpvClaimPending = false;
+  let mpvAudible = false;
   let mpvSource: (PlaybackSource & { autoplay: boolean }) | null = null;
   let webSource: (PlaybackSource & { autoplay: boolean }) | null = null;
   let webPlayAttempt = 0;
@@ -341,13 +341,13 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     if (!usingMpv() || !mpvSource) return;
     // mpv renames its mixer entry after each track title; take it back.
     const audible = snapshot.playing && !snapshot.loading;
-    if (audible && (mpvClaimPending || !(state.playing && !state.loading))) {
-      mpvClaimPending = false;
-      claimAudioSessions();
-    }
+    if (audible && !mpvAudible) claimAudioSessions();
+    mpvAudible = audible;
+    // mpv reports "not playing" while it opens or buffers a track, so whether
+    // the player is paused comes from the last play or pause command instead.
     setState({
       position: snapshot.position,
-      playing: snapshot.playing,
+      playing: mpvSource.autoplay,
       loading: snapshot.loading,
       ...(snapshot.duration > 0 ? { duration: snapshot.duration } : {}),
     });
@@ -359,7 +359,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     const attempt = { ...source, autoplay };
     mpvSource = attempt;
     mpvLoaded = false;
-    mpvClaimPending = true;
+    mpvAudible = false;
+    setState("playing", autoplay);
     void mpvLoad(source.url, {
       position,
       autoplay,
@@ -818,7 +819,9 @@ export function PlayerProvider(props: { children: JSX.Element }) {
         return;
       }
       source.autoplay = true;
+      setState("playing", true);
       void mpvPause(false).catch(() => {
+        source.autoplay = false;
         if (usingMpv() && mpvSource === source) setState({ playing: false, loading: false });
       });
       return;
@@ -840,6 +843,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     }
     if (usingMpv()) {
       if (mpvSource) mpvSource.autoplay = false;
+      setState("playing", false);
       void mpvPause(true).catch(() => undefined);
       return;
     }
@@ -899,16 +903,12 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     return null;
   }
 
-  function keepPlayingOnTrackChange() {
-    return (usingMpv() ? mpvSource?.autoplay : undefined) ?? state.playing;
-  }
-
   function advance(auto: boolean) {
     if (!state.queue.length) return;
     const repeatCurrent = auto && state.repeat === "one";
     const index = navigationIndex(repeatCurrent ? 0 : 1, !auto || state.repeat === "all");
     if (index !== null) {
-      loadAndPlay(index, { autoplay: auto || keepPlayingOnTrackChange() });
+      loadAndPlay(index, { autoplay: auto || state.playing });
     } else if (auto) {
       pause();
       setState({ playing: false, loading: false });
@@ -927,7 +927,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       return;
     }
     const index = navigationIndex(-1, true);
-    if (index !== null) loadAndPlay(index, { autoplay: keepPlayingOnTrackChange() });
+    if (index !== null) loadAndPlay(index, { autoplay: state.playing });
   }
 
   function seek(seconds: number) {

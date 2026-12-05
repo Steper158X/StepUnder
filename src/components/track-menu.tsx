@@ -46,7 +46,13 @@ export function TrackMenu(props: {
   const playlists = usePlaylists();
   const downloads = useDownloads();
   const navigate = useNavigate();
-  const downloadState = () => downloads.status(props.song)?.state ?? null;
+  // The player bar's song changes as the queue plays. The menu and its dialogs
+  // keep the song they were opened for.
+  const [song, setSong] = createSignal(props.song);
+  const pinSong = (open: boolean) => {
+    if (open) setSong(props.song);
+  };
+  const downloadState = () => downloads.status(song())?.state ?? null;
   const [infoOpen, setInfoOpen] = createSignal(false);
   const [shareOpen, setShareOpen] = createSignal(false);
 
@@ -57,24 +63,24 @@ export function TrackMenu(props: {
         <Play class="size-4" />
         {t("action.play")}
       </ContextMenuItem>
-      <ContextMenuItem onSelect={() => player.playNext([props.song])}>
+      <ContextMenuItem onSelect={() => player.playNext([song()])}>
         <ListEnd class="size-4" />
         {t("action.playNext")}
       </ContextMenuItem>
-      <ContextMenuItem onSelect={() => player.addToQueue([props.song])}>
+      <ContextMenuItem onSelect={() => player.addToQueue([song()])}>
         <ListPlus class="size-4" />
         {t("action.addToQueue")}
       </ContextMenuItem>
-      <ContextMenuItem onSelect={() => player.startRadio(props.song)}>
+      <ContextMenuItem onSelect={() => player.startRadio(song())}>
         <Radio class="size-4" />
         {t("action.startRadio")}
       </ContextMenuItem>
       <ContextMenuSeparator />
-      <ContextMenuItem onSelect={() => playlists.openAddTo([props.song])}>
+      <ContextMenuItem onSelect={() => playlists.openAddTo([song()])}>
         <ListMusic class="size-4" />
         {t("playlist.addTo.action")}
       </ContextMenuItem>
-      <RatingSubmenu item={props.song} />
+      <RatingSubmenu item={song()} />
       <ContextMenuItem onSelect={() => setShareOpen(true)}>
         <Share2 class="size-4" />
         {t("action.share")}
@@ -84,7 +90,7 @@ export function TrackMenu(props: {
           <Match when={downloadState() === "done"}>
             <ContextMenuItem
               onSelect={() => {
-                const status = downloads.status(props.song);
+                const status = downloads.status(song());
                 if (status?.state === "done") {
                   void revealDownload(status.entry.path);
                 }
@@ -95,7 +101,7 @@ export function TrackMenu(props: {
             </ContextMenuItem>
             <ContextMenuItem
               class="text-destructive data-[highlighted]:bg-destructive/10 data-[highlighted]:text-destructive"
-              onSelect={() => downloads.remove([props.song])}
+              onSelect={() => downloads.remove([song()])}
             >
               <Trash2 class="size-4" />
               {t("download.remove")}
@@ -107,14 +113,14 @@ export function TrackMenu(props: {
               downloadState() === "downloading"
             }
           >
-            <ContextMenuItem onSelect={() => downloads.cancel([props.song])}>
+            <ContextMenuItem onSelect={() => downloads.cancel([song()])}>
               <X class="size-4" />
               {t("download.cancel")}
             </ContextMenuItem>
           </Match>
           <Match when={true}>
             <ContextMenuItem
-              onSelect={() => downloads.download([props.song])}
+              onSelect={() => downloads.download([song()])}
             >
               <Download class="size-4" />
               {t("download.download")}
@@ -132,9 +138,9 @@ export function TrackMenu(props: {
         </ContextMenuItem>
       </Show>
       <ContextMenuSeparator />
-      <Show when={props.song.albumId}>
+      <Show when={song().albumId}>
         <ContextMenuItem
-          onSelect={() => navigate(`/album/${props.song.albumId}`)}
+          onSelect={() => navigate(`/album/${song().albumId}`)}
         >
           <Plus class="size-4" />
           {t("action.goToAlbum")}
@@ -152,24 +158,24 @@ export function TrackMenu(props: {
       <Show
         when={props.dropdown}
         fallback={
-          <ContextMenu>
+          <ContextMenu onOpenChange={pinSong}>
             {props.children}
             <ContextMenuContent>{items()}</ContextMenuContent>
           </ContextMenu>
         }
       >
-        <DropdownMenu placement="top-start">
+        <DropdownMenu placement="top-start" onOpenChange={pinSong}>
           {props.children}
           <DropdownMenuContent>{items()}</DropdownMenuContent>
         </DropdownMenu>
       </Show>
       <SongInfoDialog
-        song={props.song}
+        song={song()}
         open={infoOpen()}
         onOpenChange={setInfoOpen}
       />
       <ShareDialog
-        song={props.song}
+        song={song()}
         open={shareOpen()}
         onOpenChange={setShareOpen}
       />

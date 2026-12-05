@@ -94,7 +94,7 @@ export function SongPicks(props: { liked: Song[] }) {
   }
 
   function onPointerDown(event: PointerEvent & { currentTarget: HTMLElement }) {
-    if (press || event.button !== 0) return;
+    if (!event.isPrimary || event.button !== 0) return;
     // Solid also reports presses inside the track menu's portalled dialogs.
     if (!event.currentTarget.contains(event.target as Node)) return;
     dragged = false;
@@ -107,6 +107,8 @@ export function SongPicks(props: { liked: Song[] }) {
 
   function onPointerMove(event: PointerEvent & { currentTarget: HTMLElement }) {
     if (event.pointerId !== press?.id) return;
+    // An open menu or another element can take the release.
+    if (!event.buttons) return onPointerEnd(event);
     const dx = event.clientX - press.x;
     if (!dragged) {
       // A press that barely moves stays a click on the buttons inside.

@@ -388,6 +388,33 @@ await test("MPV track skips keep playing while the current track is opening or b
   assert.deepEqual(loadSummary(p).at(-1), ["/2.wav", 0, false]);
 });
 
+await test("MPV can be paused while the current track is opening or buffering", async () => {
+  for (const loading of [false, true]) {
+    const p = await player({ mpv: true, offline: true, local: localPath });
+    const pauses = [];
+    p.imports["~/lib/mpv"].mpvPause = async (paused) => { pauses.push(paused); };
+    p.controls.playNow(queue, 1);
+    p.mpvState({ playing: false, loading });
+    assert.equal(p.controls.state.playing, true);
+    p.controls.toggle();
+    assert.equal(p.controls.state.playing, false);
+    p.controls.toggle();
+    assert.equal(p.controls.state.playing, true);
+    assert.deepEqual(pauses, [true, false]);
+  }
+});
+
+await test("MPV keeps playing or stays paused when the current track is removed while buffering", async () => {
+  for (const paused of [false, true]) {
+    const p = await player({ mpv: true, offline: true, local: (id) => `/${id}.wav` });
+    p.controls.playNow(queue, 1);
+    if (paused) p.controls.pause();
+    p.mpvState({ playing: false, loading: true });
+    p.controls.removeAt(1);
+    assert.deepEqual(loadSummary(p).at(-1), ["/stream-b.wav", 0, !paused]);
+  }
+});
+
 await test("desktop offline manual queue navigation skips gaps, wraps, and restarts", async () => {
   const p = await player({ mpv: true, offline: true, local: localPath });
   p.controls.playNow(queue, 1);
