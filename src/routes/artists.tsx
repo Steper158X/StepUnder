@@ -1,11 +1,12 @@
 import { A } from "@solidjs/router";
-import { createResource, Show } from "solid-js";
+import { createMemo, createResource, createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Users } from "lucide-solid";
 import type { Artist } from "~/lib/types";
 import { useServers } from "~/state/servers";
 import { t, type MessageKey } from "~/i18n";
 import { subsonicErrorKey } from "~/lib/subsonic";
 import { Page, PageHeader } from "~/components/layout-bits";
+import { VirtualList } from "~/components/virtual-list";
 import {
   ArtistAvatar,
   EmptyState,
@@ -33,6 +34,44 @@ export function ArtistTile(props: { artist: Artist }) {
         {props.artist.albumCount ?? 0} {t("units.albums")}
       </p>
     </A>
+  );
+}
+
+// Tile width (w-36) plus the row gap (gap-x-6), in px.
+const TILE = 144;
+const GAP = 24;
+
+/** Libraries can hold thousands of artists, so only rows near the viewport are rendered. */
+function ArtistGrid(props: { artists: Artist[] }) {
+  let element!: HTMLDivElement;
+  const [columns, setColumns] = createSignal(1);
+  onMount(() => {
+    const observer = new ResizeObserver(() =>
+      setColumns(Math.max(1, Math.floor((element.clientWidth + GAP) / (TILE + GAP)))),
+    );
+    observer.observe(element);
+    onCleanup(() => observer.disconnect());
+  });
+  const rows = createMemo(() => {
+    const size = columns();
+    const result: Artist[][] = [];
+    for (let i = 0; i < props.artists.length; i += size) {
+      result.push(props.artists.slice(i, i + size));
+    }
+    return result;
+  });
+  return (
+    <div ref={element}>
+      <VirtualList items={rows()} estimateSize={200}>
+        {(row) => (
+          <div class="flex gap-x-6 pb-7">
+            {row.map((artist) => (
+              <ArtistTile artist={artist} />
+            ))}
+          </div>
+        )}
+      </VirtualList>
+    </div>
   );
 }
 
@@ -75,11 +114,7 @@ export default function ArtistsPage() {
               />
             }
           >
-            <div class="flex flex-wrap gap-x-6 gap-y-7">
-              {artists()!.map((artist) => (
-                <ArtistTile artist={artist} />
-              ))}
-            </div>
+            <ArtistGrid artists={artists()!} />
           </Show>
         </Show>
       </Show>

@@ -1,12 +1,6 @@
 import { createSignal } from "solid-js";
 import { readSetting, writeSetting } from "~/lib/storage";
-import { de } from "./locales/de";
 import { en } from "./locales/en";
-import { es } from "./locales/es";
-import { fr } from "./locales/fr";
-import { pt } from "./locales/pt";
-import { th } from "./locales/th";
-import { zh } from "./locales/zh";
 
 export type Locale = "th" | "en" | "zh" | "es" | "pt" | "de" | "fr";
 
@@ -19,15 +13,24 @@ export type MessageKey = keyof typeof en;
  */
 export type PartialMessages = Partial<Record<MessageKey, string>>;
 
-const dictionaries: Record<Locale, PartialMessages> = {
-  en,
-  th,
-  zh,
-  es,
-  pt,
-  de,
-  fr,
+// English is the fallback for every key, so it is always loaded. Other
+// languages load on demand, so only the chosen one costs parse time and heap.
+const loaders: Record<Exclude<Locale, "en">, () => Promise<PartialMessages>> = {
+  th: () => import("./locales/th").then((m) => m.th),
+  zh: () => import("./locales/zh").then((m) => m.zh),
+  es: () => import("./locales/es").then((m) => m.es),
+  pt: () => import("./locales/pt").then((m) => m.pt),
+  de: () => import("./locales/de").then((m) => m.de),
+  fr: () => import("./locales/fr").then((m) => m.fr),
 };
+
+const dictionaries: Partial<Record<Locale, PartialMessages>> = { en };
+
+async function loadDictionary(value: Locale): Promise<void> {
+  if (value !== "en" && !dictionaries[value]) {
+    dictionaries[value] = await loaders[value]();
+  }
+}
 
 const [locale, setLocaleSignal] = createSignal<Locale>("en");
 
@@ -70,7 +73,7 @@ const HTML_LANG: Record<Locale, string> = {
 };
 
 function isLocale(value: unknown): value is Locale {
-  return typeof value === "string" && value in dictionaries;
+  return typeof value === "string" && value in INTL_LOCALES;
 }
 
 export function t(
@@ -78,7 +81,7 @@ export function t(
   params?: Record<string, string | number>,
 ): string {
   // Missing or empty translation → English → the raw key as a last resort.
-  let text: string = dictionaries[locale()][key] || en[key] || key;
+  let text: string = dictionaries[locale()]?.[key] || en[key] || key;
   if (params) {
     for (const [name, value] of Object.entries(params)) {
       text = text.split(`{${name}}`).join(String(value));
@@ -89,13 +92,21 @@ export function t(
 
 export async function initI18n(): Promise<void> {
   const saved = await readSetting<Locale>("locale", "en");
-  const next: Locale = isLocale(saved) ? saved : "en";
+  await applyLocale(isLocale(saved) ? saved : "en");
+}
+
+let requested: Locale = "en";
+
+async function applyLocale(next: Locale): Promise<void> {
+  requested = next;
+  await loadDictionary(next).catch(() => undefined);
+  // A later pick wins over one whose dictionary finished loading late.
+  if (requested !== next) return;
   setLocaleSignal(next);
   document.documentElement.lang = HTML_LANG[next];
 }
 
 export function setLocale(next: Locale): void {
-  setLocaleSignal(next);
-  document.documentElement.lang = HTML_LANG[next];
+  void applyLocale(next);
   void writeSetting("locale", next);
 }

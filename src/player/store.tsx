@@ -1443,7 +1443,6 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     on(
       () => [
         state.queue,
-        state.index,
         state.volume,
         state.shuffle,
         state.repeat,
@@ -1454,13 +1453,20 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     ),
   );
 
+  createEffect(on(() => state.index, () => {
+    if (playerSettingsLoaded) savePosition();
+  }, { defer: true }));
+
   onMount(() => {
     void Promise.all([
       readSetting<PersistedPlayer | null>("player", null),
       readSetting<{ serverId: string; songId: string; index: number; position: number } | null>("playerPosition", null),
     ]).then(([saved, progress]) => {
+      // Track changes only rewrite the small progress record, so it can name a
+      // newer index than the saved queue snapshot.
       if (saved && progress && progress.serverId === saved.serverId &&
-        progress.index === saved.index && saved.queue[progress.index]?.id === progress.songId) {
+        saved.queue[progress.index]?.id === progress.songId) {
+        saved.index = progress.index;
         saved.position = progress.position;
       }
       playerSettingsLoaded = true;
