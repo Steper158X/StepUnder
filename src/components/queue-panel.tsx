@@ -202,7 +202,7 @@ function SideLyrics() {
   );
 }
 
-function QueueList(props: { class?: string }) {
+export function QueueList(props: { class?: string }) {
   const player = usePlayer();
 
   return (

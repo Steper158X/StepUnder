@@ -45,7 +45,7 @@ for (const engine of ["web", "android"]) {
 assert.deepEqual(planStream({ suffix: "DSF" }, "mpv", preferred, "track.dsf"), { useLocal: true, primary: preferred });
 assert.deepEqual(planStream({ suffix: "DSF" }, "mpv", preferred, null), { useLocal: false, primary: preferred });
 
-function setupImports({ native, mpv, local, offline, streamSettings }) {
+function setupImports({ native, mpv, local, offline, streamSettings, visualizer }) {
   let audio, nativeQueue, receiveNative, receiveMpvState, receiveMpvEnd;
   let loadMpv = () => Promise.resolve();
   const urls = [];
@@ -82,7 +82,7 @@ function setupImports({ native, mpv, local, offline, streamSettings }) {
     "./stream-policy": policy,
     "solid-js": { createContext: () => ({}), createEffect: () => {}, createMemo: (fn) => fn,
       createSignal: (value) => [() => value, (next) => { value = next; }],
-      onMount: (fn) => { if (native || mpv) fn(); }, onCleanup: () => {}, on: () => {} },
+      onMount: (fn) => { if (native || mpv) fn(); }, onCleanup: () => {}, on: () => {}, untrack: (fn) => fn() },
     "solid-js/store": { createStore: (state) => [state, (key, value) => {
       if (typeof key === "object") Object.assign(state, key);
       else state[key] = typeof value === "function" ? value(state[key]) : value;
@@ -91,7 +91,7 @@ function setupImports({ native, mpv, local, offline, streamSettings }) {
     "~/state/servers": { useServers: () => ({ activeId: () => "a", client: () => client }) },
     "~/state/settings": { maxBitRate: () => streamSettings.maxBitRate, streamFormat: () => streamSettings.format,
       preferLocal: () => true, audioPlayer: () => mpv ? "mpv" : "web", mpvAudioDevice: () => undefined,
-      scrobble: () => true, discordPresence: () => false },
+      scrobble: () => true, discordPresence: () => false, visualizer: () => visualizer },
     "~/state/downloads": {
       localPath: (_, id) => typeof local === "function" ? local(id) : local,
       downloadKey: (server, id) => `${server}:${id}`,
@@ -125,8 +125,8 @@ function setupImports({ native, mpv, local, offline, streamSettings }) {
   };
 }
 
-async function player({ native = false, mpv = false, local = null, offline = false, streamSettings = preferred } = {}) {
-  const setup = setupImports({ native, mpv, local, offline, streamSettings });
+async function player({ native = false, mpv = false, local = null, offline = false, streamSettings = preferred, visualizer = false } = {}) {
+  const setup = setupImports({ native, mpv, local, offline, streamSettings, visualizer });
   setup.document = Object.assign(new EventTarget(), { hidden: false });
   const { PlayerProvider } = await load("../src/player/store.tsx", setup.imports);
   const startTimer = globalThis.setInterval;
@@ -149,6 +149,22 @@ const song = { id: "1", title: "Test", duration: 180 };
 const remoteUrl = "https://music.test/rest/stream?id=1";
 const compatibleUrl = `${remoteUrl}&format=flac`;
 const normalUrl = `${remoteUrl}&maxBitRate=192&format=mp3`;
+
+await test("Visualizer asks for CORS and falls back to plain playback when the server refuses it", async () => {
+  const plain = await player();
+  plain.controls.playNow([song]);
+  assert.equal(plain.audio.crossOrigin, null, "no CORS mode while the visualizer is off");
+
+  const p = await player({ visualizer: true });
+  p.controls.playNow([song, { ...song, id: "2" }]);
+  assert.equal(p.audio.crossOrigin, "anonymous");
+  p.audio.fail(MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED);
+  assert.deepEqual(p.urls, [normalUrl, normalUrl], "the same stream is retried, not the transcode fallback");
+  assert.equal(p.audio.crossOrigin, null);
+  assert.equal(p.controls.state.error, null);
+  p.controls.next();
+  assert.equal(p.audio.crossOrigin, null, "the refusing server is remembered");
+});
 
 await test("Sleep timer replaces or cancels the deadline and pauses at expiry without rewinding", async ({ mock }) => {
   const p = await player();

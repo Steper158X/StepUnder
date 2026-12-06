@@ -24,6 +24,7 @@ import {
   scrobble,
   setAudioPlayer,
   streamFormat,
+  visualizer,
 } from "~/state/settings";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { localPath } from "~/state/downloads";
@@ -136,6 +137,13 @@ export interface PlayerContextValue {
   setNowPlayingOpen: (open: boolean) => void;
   lyricsOpen: Accessor<boolean>;
   toggleLyrics: () => void;
+  /** The element playing audio, or null when mpv or ExoPlayer plays it. */
+  webAudio: Accessor<HTMLAudioElement | null>;
+  /**
+   * Reloads the current song in CORS mode, at the same position, so the
+   * visualizer can read it now instead of from the next song.
+   */
+  prepareVisualizer: () => void;
   playNow: (songs: Song[], index?: number, sourceName?: string) => void;
   playSong: (song: Song, context?: Song[], sourceName?: string) => void;
   startRadio: (song: Song) => void;
@@ -587,9 +595,23 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     audio.removeAttribute("src");
   }
 
+  // Origins whose streams failed to load in CORS mode this session.
+  const corsBlocked = new Set<string>();
+  const originOf = (url: string) => {
+    try {
+      return new URL(url, globalThis.location?.href).origin;
+    } catch {
+      return url;
+    }
+  };
+
   function setWebSource(source: PlaybackSource, autoplay: boolean) {
     webPlayAttempt++;
     webSource = { ...source, autoplay };
+    // The visualizer can only read audio fetched in CORS mode; anything else
+    // captures as silence. Only ask for it while the visualizer is on.
+    const cors = untrack(visualizer) && !corsBlocked.has(originOf(source.url));
+    audio.crossOrigin = cors ? "anonymous" : null;
     audio.src = source.url;
     if (autoplay) playWebSource(webSource);
     else setState({ playing: false, loading: false });
@@ -609,9 +631,27 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     });
   }
 
+  function prepareVisualizer() {
+    const source = webSource;
+    if (nativeEngine || usingMpv() || !source || audio.crossOrigin) return;
+    if (!untrack(visualizer) || corsBlocked.has(originOf(source.url))) return;
+    const playing = !audio.paused;
+    pendingSeek = audio.readyState > 0 ? audio.currentTime : (pendingSeek || state.position);
+    setState({ position: pendingSeek, loading: playing });
+    setWebSource(source, playing);
+  }
+
   function handleWebError(code: number) {
     const source = webSource;
     if (!source) return;
+    // A server without CORS headers refuses CORS mode: play it the plain way.
+    if (audio.crossOrigin && code !== MediaError.MEDIA_ERR_ABORTED) {
+      corsBlocked.add(originOf(source.url));
+      pendingSeek = audio.readyState > 0 ? audio.currentTime : (pendingSeek || state.position);
+      setState({ position: pendingSeek, error: null, loading: true });
+      setWebSource(source, source.autoplay);
+      return;
+    }
     const formatError = code === MediaError.MEDIA_ERR_DECODE || code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED;
     const useCompatibility = formatError && !!source.compatibilityUrl;
     const url = useCompatibility ? source.compatibilityUrl : source.fallbackUrl;
@@ -1597,6 +1637,8 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     setNowPlayingOpen,
     lyricsOpen,
     toggleLyrics,
+    webAudio: () => (nativeEngine || usingMpv() ? null : audio),
+    prepareVisualizer,
     playNow,
     playSong,
     startRadio,

@@ -186,6 +186,8 @@ const [lyricsBlurSmooth, setLyricsBlurSmoothSignal] = createSignal(true);
 const [sideLyrics, setSideLyricsSignal] = createSignal(false);
 /** Accent bar on the left of the lyric line being sung. */
 const [lyricsLineMarker, setLyricsLineMarkerSignal] = createSignal(false);
+/** Visualizer in the full screen player's right column; songs load in CORS mode while it is on. */
+const [visualizer, setVisualizerSignal] = createSignal(false);
 /** Where downloads go; empty means the default `Music/StepUnder` folder. */
 const [downloadDir, setDownloadDirSignal] = createSignal("");
 /** Play a downloaded copy instead of streaming when one exists. */
@@ -241,6 +243,7 @@ export {
   lyricsBlurSmooth,
   sideLyrics,
   lyricsLineMarker,
+  visualizer,
   downloadDir,
   preferLocal,
   downloadFormat,
@@ -393,6 +396,7 @@ export async function initSettings(): Promise<void> {
     savedSidebarCollapsed,
     savedAutoHidePlayer,
     savedTrackSize,
+    savedVisualizer,
   ] = await Promise.all([
     readSetting<Theme>("theme", "dark"),
     readSetting<boolean>("scrobble", true),
@@ -432,6 +436,7 @@ export async function initSettings(): Promise<void> {
     readSetting<boolean>("sidebarCollapsed", false),
     readSetting<boolean>("autoHidePlayer", true),
     readSetting<TrackSize>("trackSize", "small"),
+    readSetting<boolean>("visualizer", false),
   ]);
 
   const nextTheme: Theme =
@@ -462,6 +467,7 @@ export async function initSettings(): Promise<void> {
   setLyricsBlurSmoothSignal(savedLyricsBlurSmooth !== false);
   setSideLyricsSignal(savedSideLyrics === true);
   setLyricsLineMarkerSignal(savedLyricsLineMarker === true);
+  setVisualizerSignal(savedVisualizer === true);
   setDownloadDirSignal(
     typeof savedDownloadDir === "string" ? savedDownloadDir : "",
   );
@@ -697,6 +703,11 @@ export function setSideLyrics(value: boolean): void {
 export function setLyricsLineMarker(value: boolean): void {
   setLyricsLineMarkerSignal(value);
   void writeSetting("lyricsLineMarker", value);
+}
+
+export function setVisualizer(value: boolean): void {
+  setVisualizerSignal(value);
+  void writeSetting("visualizer", value);
 }
 
 export function setAudioDeviceId(value: string): void {

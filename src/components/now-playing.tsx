@@ -12,8 +12,10 @@ import {
 } from "solid-js";
 import { useNavigate } from "@solidjs/router";
 import {
+  AudioLines,
   ChevronDown,
   Heart,
+  Settings2,
   Infinity as InfinityIcon,
   ListMusic,
   MicVocal,
@@ -28,7 +30,7 @@ import {
 import type { Lyrics, Song } from "~/lib/types";
 import { usePlayer } from "~/player/store";
 import { useServers } from "~/state/servers";
-import { t } from "~/i18n";
+import { t, type MessageKey } from "~/i18n";
 import { BlurredArtwork, Cover, Spinner } from "~/components/common";
 import { cn } from "~/lib/utils";
 import { formatTime } from "~/lib/format";
@@ -38,12 +40,17 @@ import { Slider } from "~/components/ui/slider";
 import { toggleAutoMix, useCurrentStar } from "~/components/player-bar";
 import { addPhonetics } from "~/lib/phonetic";
 import { OutputButton } from "~/components/output-sheet";
+import { QueueList } from "~/components/queue-panel";
+import { VisualizerView } from "~/components/visualizer";
+import { VisualizerSettingsPanel } from "~/components/visualizer-settings";
 import {
   LYRICS_BLUR_MAX,
   lyricsBlur,
   lyricsBlurSmooth,
   lyricsLineMarker,
   phoneticLyrics,
+  setVisualizer,
+  visualizer,
 } from "~/state/settings";
 
 const LYRICS_CACHE_LIMIT = 50;
@@ -305,6 +312,9 @@ export function LyricsPanel(props: {
 function NowPlayingBody(props: { track: Song }) {
   const player = usePlayer();
   const lyricsOpen = () => player.lyricsOpen();
+  // Lyrics win the right column; the queue shows there when they are closed.
+  const side = () => sideView(player);
+  const sideOpen = () => side() !== null;
 
   return (
     <div class="flex min-h-0 flex-1 flex-col items-stretch overflow-hidden md:flex-row">
@@ -312,7 +322,7 @@ function NowPlayingBody(props: { track: Song }) {
       <div
         class={cn(
           "flex min-h-0 shrink-0 flex-col items-center justify-center gap-6 py-4 transition-[width] duration-500 ease-out",
-          lyricsOpen() ? "w-full max-md:hidden md:w-1/2" : "w-full",
+          sideOpen() ? "w-full max-md:hidden md:w-1/2" : "w-full",
         )}
       >
         <Cover
@@ -333,16 +343,24 @@ function NowPlayingBody(props: { track: Song }) {
         </div>
       </div>
 
-      {/* Lyrics: grows in from the right */}
+      {/* Lyrics or the queue: grows in from the right */}
       <div
         class={cn(
           "flex min-h-0 flex-col overflow-hidden transition-[width,opacity] duration-500 ease-out",
-          lyricsOpen()
+          sideOpen()
             ? "w-full flex-1 opacity-100 md:w-1/2 md:flex-none"
             : "w-0 flex-none opacity-0",
         )}
       >
-        <LyricsPanel song={props.track} active={lyricsOpen()} />
+        <Show when={side() === "queue"}>
+          <QueueList class="mx-auto w-full max-w-xl" />
+        </Show>
+        <Show when={side() === "visualizer"}>
+          <VisualizerPanel />
+        </Show>
+        <Show when={side() !== "queue" && side() !== "visualizer"}>
+          <LyricsPanel song={props.track} active={lyricsOpen()} />
+        </Show>
       </div>
     </div>
   );
@@ -409,7 +427,99 @@ function NowPlayingView(props: { track: Song; leaving: boolean; onLeft: () => vo
         </div>
 
         <NowPlayingBody track={props.track} />
+        <ViewMenu />
       </div>
+    </div>
+  );
+}
+
+type SideView = "lyrics" | "visualizer" | "queue";
+
+/** What the right column of the full screen player shows; lyrics win. */
+function sideView(player: ReturnType<typeof usePlayer>): SideView | null {
+  if (player.lyricsOpen()) return "lyrics";
+  if (visualizer()) return "visualizer";
+  if (player.queueOpen()) return "queue";
+  return null;
+}
+
+/** The visualizer in the right column, with its settings behind the gear. */
+function VisualizerPanel() {
+  const [settingsOpen, setSettingsOpen] = createSignal(false);
+  return (
+    <div class="relative flex min-h-0 flex-1 flex-col p-2">
+      <VisualizerView />
+      <button
+        type="button"
+        onClick={() => setSettingsOpen(!settingsOpen())}
+        title={t("viz.settings")}
+        aria-label={t("viz.settings")}
+        aria-expanded={settingsOpen()}
+        class={cn(
+          "absolute right-1 top-1 rounded-full p-2 transition-colors hover:bg-foreground/10 hover:text-foreground",
+          settingsOpen() ? "text-primary hover:text-primary" : "text-foreground/60",
+        )}
+      >
+        <Settings2 class="size-4" />
+      </button>
+      <Show when={settingsOpen()}>
+        <VisualizerSettingsPanel
+          onClose={() => setSettingsOpen(false)}
+          class="absolute right-1 top-11 z-10 max-h-[calc(100%-3rem)] w-80 max-w-[calc(100%-0.5rem)]"
+        />
+      </Show>
+    </div>
+  );
+}
+
+/** Small toggles for what the full screen player shows, bottom right. */
+function ViewMenu() {
+  const player = usePlayer();
+  const item = (active: boolean) =>
+    cn(
+      "rounded-full p-2 transition-colors hover:bg-foreground/10 hover:text-foreground",
+      active ? "text-primary hover:text-primary" : "text-foreground/60",
+    );
+  const side = () => sideView(player);
+  /** Shows `view` in the right column, or closes it when it already shows. */
+  const show = (view: SideView) => {
+    const closing = side() === view;
+    if (player.lyricsOpen()) player.toggleLyrics();
+    if (view !== "visualizer" && visualizer()) setVisualizer(false);
+    if (closing) {
+      if (view === "queue") player.setQueueOpen(false);
+      if (view === "visualizer") setVisualizer(false);
+      return;
+    }
+    if (view === "lyrics") player.toggleLyrics();
+    else if (view === "queue") player.setQueueOpen(true);
+    else {
+      player.setQueueOpen(false);
+      setVisualizer(true);
+    }
+  };
+  const views: { view: SideView; label: MessageKey; icon: typeof MicVocal }[] = [
+    { view: "lyrics", label: "player.lyrics", icon: MicVocal },
+    { view: "queue", label: "player.queue", icon: ListMusic },
+    { view: "visualizer", label: "player.visualizer", icon: AudioLines },
+  ];
+
+  return (
+    <div class="-mb-1 -mr-1.5 flex shrink-0 justify-end gap-0.5 pt-1">
+      <For each={views}>
+        {({ view, label, icon: Icon }) => (
+          <button
+            type="button"
+            onClick={() => show(view)}
+            title={t(label)}
+            aria-label={t(label)}
+            aria-pressed={side() === view}
+            class={item(side() === view)}
+          >
+            <Icon class="size-4" />
+          </button>
+        )}
+      </For>
     </div>
   );
 }
