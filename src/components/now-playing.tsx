@@ -353,7 +353,7 @@ function NowPlayingBody(props: { track: Song }) {
         )}
       >
         <Show when={side() === "queue"}>
-          <QueueList class="mx-auto w-full max-w-xl" />
+          <QueueList large class="mx-auto w-full max-w-2xl" />
         </Show>
         <Show when={side() === "visualizer"}>
           <VisualizerPanel />

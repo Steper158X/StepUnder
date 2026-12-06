@@ -202,16 +202,23 @@ function SideLyrics() {
   );
 }
 
-export function QueueList(props: { class?: string }) {
+/** `large` is the roomier layout used by the full screen player. */
+export function QueueList(props: { class?: string; large?: boolean }) {
   const player = usePlayer();
+  const large = () => props.large === true;
 
   return (
     <div class={cn("flex h-full w-[22rem] max-w-[92vw] flex-col", props.class)}>
-      <div class="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/60 px-4">
+      <div
+        class={cn(
+          "flex shrink-0 items-center justify-between gap-2 border-b border-border/60 px-4",
+          large() ? "h-16" : "h-14",
+        )}
+      >
         <div class="flex items-center gap-2">
-          <ListMusic class="size-4 text-muted-foreground" />
-          <h2 class="text-sm font-semibold">{t("player.queue")}</h2>
-          <span class="text-xs text-muted-foreground">
+          <ListMusic class={cn("text-muted-foreground", large() ? "size-5" : "size-4")} />
+          <h2 class={cn("font-semibold", large() ? "text-lg" : "text-sm")}>{t("player.queue")}</h2>
+          <span class={cn("text-muted-foreground", large() ? "text-sm" : "text-xs")}>
             {player.state.queue.length}
           </span>
         </div>
@@ -264,27 +271,31 @@ export function QueueList(props: { class?: string }) {
             />
           }
         >
-          <VirtualList items={player.state.queue} estimateSize={48}>
+          <VirtualList items={player.state.queue} estimateSize={large() ? 68 : 48}>
             {(song, index) => {
               const isCurrent = () => index === player.state.index;
               return (
                 <div
                   class={cn(
-                    "group flex items-center gap-2.5 rounded-md px-1.5 py-1.5 transition-colors hover:bg-accent/60",
+                    "group flex items-center rounded-md transition-colors hover:bg-accent/60",
+                    large() ? "gap-3.5 rounded-lg px-2.5 py-2" : "gap-2.5 px-1.5 py-1.5",
                     isCurrent() && "bg-accent/50",
                   )}
                 >
                   <button
                     type="button"
                     onClick={() => player.jumpTo(index)}
-                    class="relative size-9 shrink-0 overflow-hidden rounded"
+                    class={cn(
+                      "relative shrink-0 overflow-hidden",
+                      large() ? "size-12 rounded-md" : "size-9 rounded",
+                    )}
                     aria-label={t("action.play")}
                   >
                     <Cover
                       coverArtId={song.coverArt}
-                      size={64}
+                      size={large() ? 96 : 64}
                       alt={song.album ?? song.title}
-                      class="size-9 rounded"
+                      class={large() ? "size-12 rounded-md" : "size-9 rounded"}
                     />
                     <Show when={isCurrent()}>
                       <span class="absolute inset-0 flex items-center justify-center bg-black/55">
@@ -299,17 +310,28 @@ export function QueueList(props: { class?: string }) {
                   >
                     <p
                       class={cn(
-                        "truncate text-xs font-medium",
+                        "truncate font-medium",
+                        large() ? "text-[15px]" : "text-xs",
                         isCurrent() && "text-primary",
                       )}
                     >
                       {song.title}
                     </p>
-                    <p class="truncate text-[11px] text-muted-foreground">
+                    <p
+                      class={cn(
+                        "truncate text-muted-foreground",
+                        large() ? "mt-0.5 text-[13px]" : "text-[11px]",
+                      )}
+                    >
                       {song.artist ?? t("common.unknownArtist")}
                     </p>
                   </button>
-                  <span class="text-[11px] tabular-nums text-muted-foreground">
+                  <span
+                    class={cn(
+                      "tabular-nums text-muted-foreground",
+                      large() ? "text-[13px]" : "text-[11px]",
+                    )}
+                  >
                     {formatTime(song.duration)}
                   </span>
                   <button
@@ -319,7 +341,7 @@ export function QueueList(props: { class?: string }) {
                     onClick={() => player.removeAt(index)}
                     aria-label={t("player.remove")}
                   >
-                    <Trash2 class="size-3.5" />
+                    <Trash2 class={large() ? "size-4" : "size-3.5"} />
                   </button>
                 </div>
               );
