@@ -88,6 +88,22 @@ export default function SearchPage() {
       if (status === "loading") return t("common.loading");
       if (status === "done") return t("search.noMoreResults");
     };
+    // A short page is usually the end. Check for more quietly instead of
+    // offering a button that would most likely answer "no more results".
+    const [probing, setProbing] = createSignal(false);
+    createEffect(() => {
+      const value = page();
+      if (props.preview || probing() || value?.status !== "ready" || !value.short) return;
+      setProbing(true);
+      void search.loadMore(props.category).finally(() => setProbing(false));
+    });
+    const showButton = () => {
+      const value = page();
+      if (!value || probing()) return false;
+      if (value.status === "error") return true;
+      if (value.status === "loading") return true;
+      return value.status === "ready" && !value.short;
+    };
 
     return (
       <Show when={page()?.items.length}>
@@ -124,14 +140,16 @@ export default function SearchPage() {
                   </p>
                 )}
               </Show>
-              <Button
-                variant="outline"
-                aria-disabled={Boolean(statusLabel())}
-                class="aria-disabled:cursor-default aria-disabled:opacity-60"
-                onClick={() => void search.loadMore(props.category)}
-              >
-                {statusLabel() ?? t(pageError() ? "action.retry" : "action.loadMore")}
-              </Button>
+              <Show when={showButton()}>
+                <Button
+                  variant="outline"
+                  aria-disabled={Boolean(statusLabel())}
+                  class="aria-disabled:cursor-default aria-disabled:opacity-60"
+                  onClick={() => void search.loadMore(props.category)}
+                >
+                  {statusLabel() ?? t(pageError() ? "action.retry" : "action.loadMore")}
+                </Button>
+              </Show>
             </div>
           </Show>
         </ResultSection>

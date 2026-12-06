@@ -9,7 +9,12 @@ type PageRequest =
   | { status: "ready" | "loading" | "done" }
   | { status: "error"; error: unknown };
 
-type Page<T> = PageRequest & { items: T[]; offset: number };
+type Page<T> = PageRequest & {
+  items: T[];
+  offset: number;
+  /** The last request came back short of a full page: likely the end, maybe a server cap. */
+  short?: boolean;
+};
 type Pages = { [K in SearchCategory]: Page<Items[K]> };
 type SearchScope = { client: Pick<SubsonicClient, "search3">; term: string };
 type SearchState =
@@ -31,6 +36,7 @@ function appendPage<T extends { id: string }>(
   return {
     items,
     offset: page.offset + raw.length,
+    short: raw.length < SEARCH_PAGE_SIZE,
     // A short page can be a server cap. No new IDs also catches ignored offsets.
     status: items.length > page.items.length ? "ready" : "done",
   };
@@ -96,15 +102,15 @@ export function createSearchPagination(source: () => SearchScope | undefined) {
       });
     };
 
-    const { items, offset } = page;
-    update({ items, offset, status: "loading" });
+    const { items, offset, short } = page;
+    update({ items, offset, short, status: "loading" });
     try {
       const raw: RawResults = await current.client.search3(current.term, {
         [category]: { count: SEARCH_PAGE_SIZE, offset },
       });
       update(appendPage(page, raw[category]));
     } catch (error) {
-      update({ items, offset, status: "error", error });
+      update({ items, offset, short, status: "error", error });
     }
   }
 
