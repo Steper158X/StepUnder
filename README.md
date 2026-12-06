@@ -52,6 +52,7 @@ telemetry, no uploads — everything stays between you and your server.
 | 🎵 **Your own server**      | Navidrome and any Subsonic / OpenSubsonic server — save several and switch at will.     |
 | ⬇️ **Offline downloads**    | Save songs, albums, and playlists and keep playing them with no connection.             |
 | 📻 **Track radio**          | Start an endless radio of similar songs from any track.                                 |
+| 🌈 **Visualizer**           | A live spectrum in Now Playing — five styles, six presets, fully tunable.               |
 | 🌙 **Sleep timer**          | Pause after 15–60 minutes, or at an exact time of day.                                  |
 | 📝 **Full playlist editor** | Create, edit, drag to reorder, set custom covers, public or private.                    |
 | 🎚️ **Two audio engines**    | Built-in web player or the bundled **MPV** engine for wider format support, DSD included. |
@@ -98,6 +99,8 @@ telemetry, no uploads — everything stays between you and your server.
 
 - **Multiple servers** — save several servers and switch between them anytime.
 - **Home** — newest albums, recently played, random picks, and your favorites.
+- **Picked for you** — five songs similar to one you like, on the home page;
+  tap *New picks* for another set.
 - **Albums** — browse and sort, either as numbered pages
   (← 1 2 3 … 15 16 →) or with infinite scroll; choose in
   **Settings → Appearance → Album browsing**.
@@ -161,6 +164,10 @@ telemetry, no uploads — everything stays between you and your server.
   FLAC with an optional bitrate cap.
 - **Audio output** — choose which speaker or headphones to use.
 - **Scrobbling** — report plays to your server, or turn it off.
+- **Visualizer** — a live spectrum beside the artwork in Now Playing. Choose
+  bars, blocks, mirror, wave, or radial; theme, solid, gradient, or rainbow
+  colors; tune sensitivity, frequency range, bar count, glow, and peak caps, or
+  start from one of six presets.
 - **Discord Rich Presence** — optionally show what you're listening to.
 
 <details>
@@ -187,6 +194,9 @@ server to convert them.
 - **Fonts** — system default, **Inter**, **Prompt**, or **Sarabun**, all with
   good Thai support.
 - **Cover corners** — rounded or square artwork.
+- **Track size** — small, medium, or large rows in song lists with artwork.
+- **Auto-hide player bar** — hide the player bar while the queue is empty.
+- **Collapsible sidebar** — fold the sidebar to icons for more room.
 - **Player layout** — dock the player bar at the bottom or let it float above
   the content.
 

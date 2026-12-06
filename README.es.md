@@ -52,6 +52,7 @@ sin telemetría y sin subir nada: todo queda entre tú y tu servidor.
 | 🎵 **Tu propio servidor**        | Navidrome y cualquier servidor Subsonic / OpenSubsonic; guarda varios y cambia cuando quieras. |
 | ⬇️ **Descargas sin conexión**    | Guarda canciones, álbumes y listas, y sigue escuchándolos sin conexión.                    |
 | 📻 **Radio de canción**          | Empieza una radio infinita de canciones parecidas desde cualquier pista.                  |
+| 🌈 **Visualizador**              | Un espectro en vivo en Reproduciendo: cinco estilos, seis preajustes, todo ajustable.     |
 | 🌙 **Temporizador de apagado**   | Pausa tras 15–60 minutos o a una hora exacta.                                             |
 | 📝 **Editor de listas completo** | Crea, edita, reordena arrastrando, pon portadas propias, públicas o privadas.             |
 | 🎚️ **Dos motores de audio**      | Reproductor web integrado o el motor **MPV** incluido, con más formatos (DSD incluido).   |
@@ -98,6 +99,8 @@ sin telemetría y sin subir nada: todo queda entre tú y tu servidor.
 
 - **Varios servidores** — guarda varios servidores y cambia entre ellos cuando quieras.
 - **Inicio** — álbumes más recientes, escuchados recientemente, selección aleatoria y tus favoritos.
+- **Elegidas para ti** — cinco canciones parecidas a una que te gusta, en el inicio;
+  pulsa *Nuevas sugerencias* para otra tanda.
 - **Álbumes** — explora y ordena, en páginas numeradas (← 1 2 3 … 15 16 →) o con
   scroll infinito; elígelo en **Ajustes → Apariencia → Navegación de álbumes**.
 - **Páginas de álbum** — brillan con un color tomado de la portada, muestran el número de
@@ -158,6 +161,10 @@ sin telemetría y sin subir nada: todo queda entre tú y tu servidor.
   con límite de bitrate opcional.
 - **Salida de audio** — elige qué altavoz o auriculares usar.
 - **Scrobbling** — envía las reproducciones a tu servidor o desactívalo.
+- **Visualizador** — un espectro en vivo junto a la portada en Reproduciendo. Elige
+  barras, bloques, espejo, onda o radial; colores del tema, sólido, degradado o arcoíris;
+  ajusta sensibilidad, rango de frecuencias, número de barras, brillo y picos, o parte de
+  uno de seis preajustes.
 - **Discord Rich Presence** — muestra opcionalmente lo que estás escuchando.
 
 <details>
@@ -184,6 +191,9 @@ servidor que los convierta.
 - **Fuentes** — la del sistema, **Inter**, **Prompt** o **Sarabun**, todas con buen soporte
   para tailandés.
 - **Esquinas de portada** — portadas redondeadas o cuadradas.
+- **Tamaño de pista** — filas pequeñas, medianas o grandes en listas con portada.
+- **Ocultar la barra del reproductor** — se oculta mientras la cola está vacía.
+- **Barra lateral plegable** — reduce la barra lateral a iconos para ganar espacio.
 - **Diseño del reproductor** — barra fija abajo o flotando sobre el contenido.
 
 ### 🖥️ Experiencia de escritorio

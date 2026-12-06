@@ -52,6 +52,7 @@ Telemetrie, keine Uploads – alles bleibt zwischen dir und deinem Server.
 | 🎵 **Dein eigener Server**     | Navidrome und jeder Subsonic- / OpenSubsonic-Server – mehrere speichern und jederzeit wechseln. |
 | ⬇️ **Offline-Downloads**       | Songs, Alben und Playlists speichern und ohne Verbindung weiterhören.                    |
 | 📻 **Song-Radio**              | Aus jedem Titel ein endloses Radio mit ähnlichen Songs starten.                          |
+| 🌈 **Visualisierung**          | Ein Live-Spektrum in der Wiedergabeansicht – fünf Stile, sechs Vorlagen, frei einstellbar. |
 | 🌙 **Sleep-Timer**             | Nach 15–60 Minuten oder zu einer bestimmten Uhrzeit pausieren.                           |
 | 📝 **Vollständiger Playlist-Editor** | Erstellen, bearbeiten, per Ziehen sortieren, eigene Cover, öffentlich oder privat. |
 | 🎚️ **Zwei Audio-Engines**      | Integrierter Web-Player oder die mitgelieferte **MPV**-Engine für mehr Formate (inkl. DSD). |
@@ -98,6 +99,8 @@ Telemetrie, keine Uploads – alles bleibt zwischen dir und deinem Server.
 
 - **Mehrere Server** – mehrere Server speichern und jederzeit zwischen ihnen wechseln.
 - **Startseite** – neueste Alben, zuletzt gehört, Zufallsauswahl und deine Favoriten.
+- **Für dich ausgewählt** – fünf Songs, die einem deiner Lieblingssongs ähneln, auf der
+  Startseite; *Neue Vorschläge* holt eine neue Runde.
 - **Alben** – durchsuchen und sortieren, als nummerierte Seiten (← 1 2 3 … 15 16 →)
   oder mit endlosem Scrollen; wählbar unter
   **Einstellungen → Darstellung → Alben durchsuchen**.
@@ -164,6 +167,10 @@ Telemetrie, keine Uploads – alles bleibt zwischen dir und deinem Server.
   mit optionaler Bitrate-Obergrenze.
 - **Audioausgabe** – wählen, welcher Lautsprecher oder Kopfhörer verwendet wird.
 - **Scrobbling** – Wiedergaben an deinen Server melden oder ausschalten.
+- **Visualisierung** – ein Live-Spektrum neben dem Cover in der Wiedergabeansicht. Wähle
+  Balken, Blöcke, Spiegel, Welle oder Radial; Theme-, Einzel-, Verlaufs- oder Regenbogenfarben;
+  stelle Empfindlichkeit, Frequenzbereich, Balkenzahl, Leuchten und Spitzen ein oder starte
+  mit einer von sechs Vorlagen.
 - **Discord Rich Presence** – optional anzeigen, was du gerade hörst.
 
 <details>
@@ -190,6 +197,9 @@ bitten.
 - **Schriftarten** – Systemstandard, **Inter**, **Prompt** oder **Sarabun**, alle mit guter
   Thai-Unterstützung.
 - **Cover-Ecken** – abgerundete oder eckige Cover.
+- **Titelgröße** – kleine, mittlere oder große Zeilen in Songlisten mit Cover.
+- **Player-Leiste automatisch ausblenden** – solange die Warteschlange leer ist.
+- **Einklappbare Seitenleiste** – auf Symbole verkleinern für mehr Platz.
 - **Player-Layout** – Player-Leiste unten andocken oder über dem Inhalt schweben lassen.
 
 ### 🖥️ Desktop-Erlebnis

@@ -52,6 +52,7 @@ télémétrie, aucun envoi de données : tout reste entre vous et votre serveur.
 | 🎵 **Votre propre serveur**        | Navidrome et tout serveur Subsonic / OpenSubsonic ; enregistrez-en plusieurs et passez de l'un à l'autre. |
 | ⬇️ **Téléchargements hors ligne**  | Enregistrez titres, albums et playlists et continuez à les écouter sans connexion.       |
 | 📻 **Radio du titre**              | Lancez une radio sans fin de titres similaires à partir de n'importe quel morceau.       |
+| 🌈 **Visualiseur**                 | Un spectre en direct dans la lecture en cours : cinq styles, six préréglages, tout réglable. |
 | 🌙 **Minuterie de mise en veille** | Mettez en pause après 15 à 60 minutes ou à une heure précise.                            |
 | 📝 **Éditeur de playlists complet** | Créez, modifiez, réordonnez par glisser-déposer, pochettes personnalisées, publiques ou privées. |
 | 🎚️ **Deux moteurs audio**          | Lecteur web intégré ou moteur **MPV** fourni, pour plus de formats (DSD compris).         |
@@ -98,6 +99,8 @@ télémétrie, aucun envoi de données : tout reste entre vous et votre serveur.
 
 - **Plusieurs serveurs** — enregistrez plusieurs serveurs et passez de l'un à l'autre à tout moment.
 - **Accueil** — albums les plus récents, écoutés récemment, sélection aléatoire et vos favoris.
+- **Choisis pour vous** — cinq titres proches d'un titre que vous aimez, sur l'accueil ;
+  touchez *Nouvelles suggestions* pour en avoir d'autres.
 - **Albums** — parcourez et triez, en pages numérotées (← 1 2 3 … 15 16 →) ou en
   défilement infini ; à choisir dans
   **Paramètres → Apparence → Navigation des albums**.
@@ -164,6 +167,10 @@ télémétrie, aucun envoi de données : tout reste entre vous et votre serveur.
   avec plafond de débit facultatif.
 - **Sortie audio** — choisissez l'enceinte ou le casque à utiliser.
 - **Scrobbling** — envoyez vos écoutes au serveur, ou désactivez-le.
+- **Visualiseur** — un spectre en direct à côté de la pochette dans la lecture en cours.
+  Choisissez barres, blocs, miroir, onde ou radial ; couleurs du thème, unie, dégradé ou
+  arc-en-ciel ; réglez sensibilité, plage de fréquences, nombre de barres, lueur et crêtes,
+  ou partez de l'un des six préréglages.
 - **Discord Rich Presence** — affichez si vous le souhaitez ce que vous écoutez.
 
 <details>
@@ -190,6 +197,9 @@ demander de conversion au serveur.
 - **Polices** — police système, **Inter**, **Prompt** ou **Sarabun**, toutes avec une
   bonne prise en charge du thaï.
 - **Coins des pochettes** — pochettes arrondies ou carrées.
+- **Taille des titres** — lignes petites, moyennes ou grandes dans les listes avec pochette.
+- **Masquer la barre du lecteur** — masquée tant que la file d'attente est vide.
+- **Barre latérale repliable** — réduisez-la à des icônes pour gagner de la place.
 - **Disposition du lecteur** — barre ancrée en bas ou flottante au-dessus du contenu.
 
 ### 🖥️ Expérience de bureau

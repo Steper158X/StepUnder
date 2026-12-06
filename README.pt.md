@@ -52,6 +52,7 @@ sem telemetria e sem uploads: tudo fica entre você e o seu servidor.
 | 🎵 **Seu próprio servidor**       | Navidrome e qualquer servidor Subsonic / OpenSubsonic; salve vários e troque quando quiser. |
 | ⬇️ **Downloads offline**          | Salve músicas, álbuns e playlists e continue ouvindo sem conexão.                          |
 | 📻 **Rádio da faixa**             | Comece uma rádio infinita de músicas parecidas a partir de qualquer faixa.                 |
+| 🌈 **Visualizador**               | Um espectro ao vivo em Tocando agora: cinco estilos, seis predefinições, tudo ajustável.   |
 | 🌙 **Timer de desligamento**      | Pause depois de 15–60 minutos ou em um horário exato.                                      |
 | 📝 **Editor de playlists completo** | Crie, edite, reordene arrastando, defina capas próprias, públicas ou privadas.           |
 | 🎚️ **Dois motores de áudio**      | Player web integrado ou o motor **MPV** incluído, com mais formatos (inclusive DSD).        |
@@ -98,6 +99,8 @@ sem telemetria e sem uploads: tudo fica entre você e o seu servidor.
 
 - **Vários servidores** — salve vários servidores e alterne entre eles quando quiser.
 - **Início** — álbuns mais recentes, tocados recentemente, escolhas aleatórias e seus favoritos.
+- **Escolhidas para você** — cinco músicas parecidas com uma que você curte, no início;
+  toque em *Novas sugestões* para outra leva.
 - **Álbuns** — navegue e ordene em páginas numeradas (← 1 2 3 … 15 16 →) ou com
   rolagem infinita; escolha em **Configurações → Aparência → Navegação de álbuns**.
 - **Páginas de álbum** — brilham com uma cor tirada da capa, mostram o número de
@@ -158,6 +161,10 @@ sem telemetria e sem uploads: tudo fica entre você e o seu servidor.
   FLAC com limite de bitrate opcional.
 - **Saída de áudio** — escolha qual alto-falante ou fone usar.
 - **Scrobbling** — envie as reproduções ao seu servidor ou desative.
+- **Visualizador** — um espectro ao vivo ao lado da capa em Tocando agora. Escolha
+  barras, blocos, espelho, onda ou radial; cores do tema, sólida, degradê ou arco-íris;
+  ajuste sensibilidade, faixa de frequência, número de barras, brilho e picos, ou comece
+  por uma das seis predefinições.
 - **Discord Rich Presence** — mostre, se quiser, o que você está ouvindo.
 
 <details>
@@ -183,6 +190,9 @@ arquivos DSD como estão, sem pedir conversão ao servidor.
 - **Fontes** — padrão do sistema, **Inter**, **Prompt** ou **Sarabun**, todas com bom
   suporte a tailandês.
 - **Cantos da capa** — capas arredondadas ou quadradas.
+- **Tamanho das faixas** — linhas pequenas, médias ou grandes em listas com capa.
+- **Ocultar a barra do player** — some enquanto a fila está vazia.
+- **Barra lateral recolhível** — reduza a barra lateral a ícones para ganhar espaço.
 - **Layout do player** — barra fixa embaixo ou flutuando sobre o conteúdo.
 
 ### 🖥️ Experiência desktop
