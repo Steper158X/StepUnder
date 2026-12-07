@@ -13,7 +13,8 @@ import { ServersProvider } from "~/state/servers";
 import { PlayerProvider } from "~/player/store";
 import { PlaylistsProvider } from "~/state/playlists";
 import { initI18n } from "~/i18n";
-import { isMobile, isNarrow } from "~/lib/platform";
+import { isDesktopApp, isMobile, isNarrow } from "~/lib/platform";
+import { MiniPlayerBridge } from "~/components/mini-player-bridge";
 import { initSettings } from "~/state/settings";
 import { initDownloads } from "~/state/downloads";
 import { initCoverCache } from "~/state/cover-cache";
@@ -106,6 +107,7 @@ export default function App() {
       <div class="min-h-0 flex-1 overflow-y-auto">
         <ServersProvider>
           <PlayerProvider>
+            {isDesktopApp && <MiniPlayerBridge />}
             <Router root={Root}>
               <Route path="/setup" component={SetupPage} />
               <Route path="/servers" component={ServersPage} />

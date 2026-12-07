@@ -137,6 +137,8 @@ export interface PlayerContextValue {
   setNowPlayingOpen: (open: boolean) => void;
   lyricsOpen: Accessor<boolean>;
   toggleLyrics: () => void;
+  /** URL the current track plays from: a local file, the original stream or a conversion. */
+  sourceUrl: Accessor<string | null>;
   /** The element playing audio, or null when mpv or ExoPlayer plays it. */
   webAudio: Accessor<HTMLAudioElement | null>;
   /**
@@ -366,6 +368,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
   function loadMpvSource(source: PlaybackSource, position: number, autoplay: boolean) {
     const attempt = { ...source, autoplay };
     mpvSource = attempt;
+    setLoadedUrl(source.url);
     mpvLoaded = false;
     mpvAudible = false;
     setState("playing", autoplay);
@@ -419,6 +422,15 @@ export function PlayerProvider(props: { children: JSX.Element }) {
       ? localPath(serverId, track.id)
       : null;
   }
+
+  // ExoPlayer picks its source itself; it starts from the planned one.
+  const [loadedUrl, setLoadedUrl] = createSignal<string | null>(null);
+  const sourceUrl = createMemo(() => {
+    const track = current();
+    if (!track) return null;
+    if (!nativeEngine) return loadedUrl();
+    return playbackSource(track, localFile(track), "android").url || null;
+  });
 
   function playbackSource(
     track: Song,
@@ -607,6 +619,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
 
   function setWebSource(source: PlaybackSource, autoplay: boolean) {
     webPlayAttempt++;
+    setLoadedUrl(source.url);
     webSource = { ...source, autoplay };
     // The visualizer can only read audio fetched in CORS mode; anything else
     // captures as silence. Only ask for it while the visualizer is on.
@@ -1637,6 +1650,7 @@ export function PlayerProvider(props: { children: JSX.Element }) {
     setNowPlayingOpen,
     lyricsOpen,
     toggleLyrics,
+    sourceUrl,
     webAudio: () => (nativeEngine || usingMpv() ? null : audio),
     prepareVisualizer,
     playNow,

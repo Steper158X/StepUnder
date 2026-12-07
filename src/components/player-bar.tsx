@@ -7,6 +7,7 @@ import {
   ListMusic,
   MicVocal,
   Pause,
+  PictureInPicture2,
   Play,
   Repeat,
   Repeat1,
@@ -27,9 +28,11 @@ import { useDownloads } from "~/state/downloads";
 import { downloadOnStar } from "~/state/settings";
 import { intlLocale, t, type MessageKey } from "~/i18n";
 import { formatTime } from "~/lib/format";
+import { audioQuality } from "~/lib/audio-quality";
 import { subsonicErrorKey } from "~/lib/subsonic";
 import { cn } from "~/lib/utils";
-import { isMobile } from "~/lib/platform";
+import { isDesktopApp, isMobile } from "~/lib/platform";
+import { openMiniPlayer } from "~/lib/mini-player";
 import { toast } from "~/components/toaster";
 import { Cover } from "~/components/common";
 import { TrackMenu } from "~/components/track-menu";
@@ -62,6 +65,29 @@ function ControlButton(props: {
     >
       {props.children}
     </button>
+  );
+}
+
+function MiniPlayerControl() {
+  const [opening, setOpening] = createSignal(false);
+
+  async function open() {
+    if (opening()) return;
+    setOpening(true);
+    try {
+      await openMiniPlayer();
+    } catch (error) {
+      console.error("Failed to open Mini Player", error);
+      toast(t("miniPlayer.error"), undefined, "error");
+    } finally {
+      setOpening(false);
+    }
+  }
+
+  return (
+    <ControlButton label={t("miniPlayer.open")} disabled={opening()} onClick={() => void open()}>
+      <PictureInPicture2 class="size-4" />
+    </ControlButton>
   );
 }
 
@@ -113,7 +139,11 @@ export function toggleAutoMix(player: ReturnType<typeof usePlayer>) {
 const sleepTimerPresets = [15, 30, 45, 60] as const;
 const sleepTimerPeriods = [{ value: "AM", label: "AM" }, { value: "PM", label: "PM" }];
 
-function SleepTimerControl(props: { class?: string }) {
+/**
+ * Sleep timer button and its dialog. `sheet` styles the button like the other
+ * controls in the phone full screen player.
+ */
+export function SleepTimerControl(props: { class?: string; sheet?: boolean }) {
   const player = usePlayer();
   const [open, setOpen] = createSignal(false);
   const [now, setNow] = createSignal(Date.now());
@@ -204,12 +234,14 @@ function SleepTimerControl(props: { class?: string }) {
         title={label()}
         aria-label={label()}
         class={cn(
-          "flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          active() && "bg-primary/10 text-primary hover:text-primary",
+          props.sheet
+            ? "relative flex shrink-0 cursor-pointer items-center justify-center rounded-full p-2.5 text-foreground/75 transition-[color,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90"
+            : "flex shrink-0 cursor-pointer items-center justify-center rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          active() && (props.sheet ? "text-primary" : "bg-primary/10 text-primary hover:text-primary"),
           props.class,
         )}
       >
-        <Timer class="size-4" aria-hidden="true" />
+        <Timer class={props.sheet ? "size-5" : "size-4"} aria-hidden="true" />
       </DialogTrigger>
       <DialogContent
         class="max-h-full max-w-sm space-y-5 overflow-y-auto max-[360px]:p-4"
@@ -282,6 +314,36 @@ function SleepTimerControl(props: { class?: string }) {
   );
 }
 
+/**
+ * Format, bit depth and sample rate of what is playing: yellow for the
+ * original file, red when the server converts it.
+ */
+export function QualityBadge(props: { class?: string }) {
+  const player = usePlayer();
+  const quality = () => {
+    const song = player.current();
+    return song ? audioQuality(song, player.sourceUrl()) : null;
+  };
+  return (
+    <Show when={quality()}>
+      {(info) => (
+        <span
+          title={`${t(info().original ? "player.qualityOriginal" : "player.qualityConverted")}: ${info().label}`}
+          class={cn(
+            "shrink-0 whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[10px] font-semibold tabular-nums",
+            info().original
+              ? "border-yellow-500/40 bg-yellow-500/10 text-yellow-600 dark:text-yellow-400"
+              : "border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400",
+            props.class,
+          )}
+        >
+          {info().label}
+        </span>
+      )}
+    </Show>
+  );
+}
+
 export function PlayerBar(props: {
   floating?: boolean;
   ref?: (element: HTMLDivElement) => void;
@@ -294,22 +356,6 @@ export function PlayerBar(props: {
   const track = () => player.current();
   const duration = () => player.state.duration || track()?.duration || 0;
   const position = () => drag() ?? player.state.position;
-
-  /** Format, bit depth and sample rate of the playing track, e.g. "FLAC · 24-bit · 96 kHz". */
-  const quality = () => {
-    const current = track();
-    if (!current) return "";
-    const khz = current.samplingRate
-      ? `${Number((current.samplingRate / 1000).toFixed(1))} kHz`
-      : "";
-    return [
-      current.suffix?.toUpperCase(),
-      current.bitDepth ? `${current.bitDepth}-bit` : "",
-      khz,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-  };
 
   /** "Play" in the track menu: resume, or start the playing track over. */
   function playFromMenu() {
@@ -388,7 +434,6 @@ export function PlayerBar(props: {
               <Pause class="size-4 fill-current" />
             </Show>
           </button>
-          <SleepTimerControl class="size-11" />
         </div>
         <div
           aria-hidden="true"
@@ -508,14 +553,7 @@ export function PlayerBar(props: {
               <Heart class={cn("size-4", starred() && "fill-current")} />
             </button>
           </Show>
-          <Show when={quality()}>
-            <span
-              title={quality()}
-              class="hidden shrink-0 whitespace-nowrap rounded-md border border-yellow-500/40 bg-yellow-500/10 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-yellow-600 dark:text-yellow-400 lg:inline-block"
-            >
-              {quality()}
-            </span>
-          </Show>
+          <QualityBadge class="hidden lg:inline-block" />
         </div>
 
         <div class="col-span-2 row-start-2 flex min-w-0 flex-col items-center gap-1 md:col-span-1 md:col-start-auto md:row-start-auto">
@@ -611,6 +649,9 @@ export function PlayerBar(props: {
 
         <div class="col-start-2 row-start-1 flex items-center justify-end gap-0.5 md:col-start-auto md:row-start-auto md:gap-1.5">
           <SleepTimerControl />
+          <Show when={isDesktopApp}>
+            <MiniPlayerControl />
+          </Show>
           <ControlButton
             label={t("player.lyrics")}
             active={player.lyricsOpen() && player.nowPlayingOpen()}

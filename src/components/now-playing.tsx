@@ -10,7 +10,6 @@ import {
   type Accessor,
   type JSX,
 } from "solid-js";
-import { useNavigate } from "@solidjs/router";
 import {
   AudioLines,
   ChevronDown,
@@ -37,7 +36,7 @@ import { formatTime } from "~/lib/format";
 import { sheetDrag, shouldDismissSheet } from "~/lib/sheet-gesture";
 import { isNarrow } from "~/lib/platform";
 import { Slider } from "~/components/ui/slider";
-import { toggleAutoMix, useCurrentStar } from "~/components/player-bar";
+import { QualityBadge, SleepTimerControl, toggleAutoMix, useCurrentStar } from "~/components/player-bar";
 import { addPhonetics } from "~/lib/phonetic";
 import { OutputButton } from "~/components/output-sheet";
 import { QueueList } from "~/components/queue-panel";
@@ -558,7 +557,6 @@ function SheetButton(props: {
  */
 function PhoneNowPlaying(props: { track: Song; leaving: boolean; onLeft: () => void }) {
   const player = usePlayer();
-  const navigate = useNavigate();
   const { starred, toggleStar } = useCurrentStar();
   const [drag, setDrag] = createSignal<number | null>(null);
   const duration = () => player.state.duration || props.track.duration || 0;
@@ -698,9 +696,10 @@ function PhoneNowPlaying(props: { track: Song; leaving: boolean; onLeft: () => v
               setDrag(null);
             }}
           />
-          <div class="mt-1.5 flex justify-between text-[11px] tabular-nums text-muted-foreground">
-            <span>{formatTime(position())}</span>
-            <span>{formatTime(duration())}</span>
+          <div class="mt-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums text-muted-foreground">
+            <span class="w-10">{formatTime(position())}</span>
+            <QualityBadge class="min-w-0 truncate" />
+            <span class="w-10 text-right">{formatTime(duration())}</span>
           </div>
         </div>
 
@@ -748,7 +747,7 @@ function PhoneNowPlaying(props: { track: Song; leaving: boolean; onLeft: () => v
           </SheetButton>
         </div>
 
-        {/* Lyrics, auto mix, audio output (Android) and queue. */}
+        {/* Lyrics, auto mix, audio output (Android), sleep timer and queue. */}
         <div class="mt-4 flex shrink-0 items-center justify-between">
           <SheetButton
             label={t("player.lyrics")}
@@ -768,14 +767,12 @@ function PhoneNowPlaying(props: { track: Song; leaving: boolean; onLeft: () => v
             />
           </SheetButton>
           <OutputButton />
+          <SleepTimerControl sheet />
           <SheetButton
             label={t("player.queue")}
             active={player.queueOpen()}
-            onClick={() => {
-              close();
-              navigate("/");
-              player.setQueueOpen(true);
-            }}
+            // The queue sheet slides up over this player instead of closing it.
+            onClick={() => player.setQueueOpen(!player.queueOpen())}
             class="-mr-2.5"
           >
             <ListMusic class="size-5" />

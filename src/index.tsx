@@ -1,8 +1,13 @@
 /* @refresh reload */
+import { lazy } from "solid-js";
 import { render } from "solid-js/web";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import App from "./App";
 import "./styles/app.css";
-import { isLinux } from "./lib/platform";
+import { isDesktopApp, isLinux } from "./lib/platform";
+import { MINI_PLAYER_WINDOW } from "./lib/mini-player";
+
+const MiniPlayer = lazy(() => import("./components/mini-player"));
 
 // app.css trims effects that WebKitGTK renders slowly (see `data-platform`).
 if (isLinux) document.documentElement.dataset.platform = "linux";
@@ -19,4 +24,5 @@ document.addEventListener(
   { capture: true },
 );
 
-render(() => <App />, document.getElementById("root") as HTMLElement);
+const isMiniPlayer = isDesktopApp && getCurrentWindow().label === MINI_PLAYER_WINDOW;
+render(() => isMiniPlayer ? <MiniPlayer /> : <App />, document.getElementById("root") as HTMLElement);

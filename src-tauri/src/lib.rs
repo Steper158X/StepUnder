@@ -181,6 +181,61 @@ use audio_session::claim_audio_sessions;
 #[tauri::command]
 fn claim_audio_sessions() {}
 
+#[cfg(desktop)]
+const MINI_PLAYER: &str = "mini-player";
+
+// Building a webview from a synchronous IPC handler can deadlock on Windows.
+#[tauri::command]
+async fn open_mini_player(window: tauri::WebviewWindow, always_on_top: bool) -> Result<(), String> {
+    #[cfg(desktop)]
+    {
+        if window.label() != "main" {
+            return Err("Only the main window can open the Mini Player".into());
+        }
+        let app = window.app_handle();
+        if let Some(mini) = app.get_webview_window(MINI_PLAYER) {
+            mini.unminimize().map_err(|err| err.to_string())?;
+            mini.show().map_err(|err| err.to_string())?;
+            return mini.set_focus().map_err(|err| err.to_string());
+        }
+        let builder = tauri::WebviewWindowBuilder::new(
+            app,
+            MINI_PLAYER,
+            tauri::WebviewUrl::App("index.html".into()),
+        )
+        .title("StepUnder Mini Player")
+        .inner_size(340.0, 174.0)
+        .resizable(false)
+        .decorations(false)
+        .always_on_top(always_on_top);
+
+        #[cfg(windows)]
+        let builder = {
+            // Keep the webview transparent so it can show Acrylic or Mica.
+            // Windows webviews sharing a profile must use the same browser args.
+            let builder = builder.transparent(true);
+            match app
+                .config()
+                .app
+                .windows
+                .iter()
+                .find(|config| config.label == window.label())
+                .and_then(|config| config.additional_browser_args.as_deref())
+            {
+                Some(args) => builder.additional_browser_args(args),
+                None => builder,
+            }
+        };
+
+        builder.build().map(|_| ()).map_err(|err| err.to_string())
+    }
+    #[cfg(not(desktop))]
+    {
+        let _ = (window, always_on_top);
+        Err("Mini Player is available on desktop only".into())
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     // WebKitGTK's DMA-BUF renderer shows a blank/white window with NVIDIA's
@@ -227,7 +282,12 @@ pub fn run() {
         // A webview reload (F5, dev-server reload) tears down the page but not
         // libmpv, so stop the engine before the new document starts.
         .on_page_load(|webview, payload| {
-            if matches!(payload.event(), PageLoadEvent::Started) {
+            if webview.label() == "main" && matches!(payload.event(), PageLoadEvent::Started) {
+                // The mini player is a remote for this document, not a second player.
+                #[cfg(desktop)]
+                if let Some(mini) = webview.app_handle().get_webview_window(MINI_PLAYER) {
+                    let _ = mini.destroy();
+                }
                 webview
                     .app_handle()
                     .state::<mpv::MpvManager>()
@@ -242,6 +302,18 @@ pub fn run() {
             _ => PermissionResponse::Default,
         })
         .on_window_event(|_window, _event| {
+            #[cfg(desktop)]
+            if matches!(_event, tauri::WindowEvent::Destroyed) {
+                let app = _window.app_handle();
+                if _window.label() == "main" {
+                    if let Some(mini) = app.get_webview_window(MINI_PLAYER) {
+                        let _ = mini.destroy();
+                    }
+                } else if _window.label() == MINI_PLAYER {
+                    use tauri::Emitter;
+                    let _ = app.emit_to("main", "mini-player-closed", ());
+                }
+            }
             #[cfg(windows)]
             match _event {
                 tauri::WindowEvent::Resized(_) | tauri::WindowEvent::Focused(_) => {
@@ -255,6 +327,7 @@ pub fn run() {
             get_secret,
             delete_secret,
             claim_audio_sessions,
+            open_mini_player,
             mpv::mpv_status,
             mpv::mpv_ensure,
             mpv::mpv_load,

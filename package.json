@@ -7,7 +7,7 @@
     "start": "vite",
     "dev": "vite",
     "build": "vite build",
-    "test": "node scripts/test-stream-fallback.mjs && node scripts/test-native-player.mjs && node scripts/test-android-behavior.mjs && node scripts/test-search-pagination.mjs && node scripts/test-download-library.mjs && node scripts/test-sleep-timer.mjs",
+    "test": "node scripts/test-stream-fallback.mjs && node scripts/test-native-player.mjs && node scripts/test-android-behavior.mjs && node scripts/test-search-pagination.mjs && node scripts/test-download-library.mjs && node scripts/test-sleep-timer.mjs && node scripts/test-audio-quality.mjs",
     "typecheck": "tsc --noEmit",
     "build:desktop": "node scripts/check-libmpv.mjs && vite build",
     "serve": "vite preview",
