@@ -31,8 +31,8 @@
 StepUnder 连接你已经在运行的音乐服务器，在电脑和手机上带来精致的听歌体验。
 无需云账号、没有遥测、不上传任何内容——一切只在你和你的服务器之间。
 
-> [!NOTE]
-> StepUnder 正在积极开发中（v0.3.x），功能和界面仍可能变化。
+> [!IMPORTANT]
+> **v0.3.5 是 StepUnder 的最终版本。** 后续开发将转移到 [Kanso](https://github.com/Steper158X/kanso)，一款使用 Rust 开发、采用原生界面的轻量音乐播放器。音频直接在设备上播放，无需浏览器。你可以在 Windows、Linux 和 Android 上收听 Navidrome 或兼容 Subsonic 的曲库。
 
 ## 目录
 

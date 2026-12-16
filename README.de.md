@@ -32,8 +32,8 @@ StepUnder verbindet sich mit dem Musikserver, den du bereits betreibst, und mach
 ein durchdachtes Hörerlebnis auf Computer und Smartphone. Kein Cloud-Konto, keine
 Telemetrie, keine Uploads – alles bleibt zwischen dir und deinem Server.
 
-> [!NOTE]
-> StepUnder befindet sich in aktiver Entwicklung (v0.3.x). Funktionen und Oberfläche können sich noch ändern.
+> [!IMPORTANT]
+> **v0.3.5 ist die letzte Version von StepUnder.** Die Entwicklung wird in [Kanso](https://github.com/Steper158X/kanso) fortgesetzt, einem schlanken, in Rust geschriebenen Musikplayer mit nativer Oberfläche. Die Wiedergabe läuft direkt auf deinem Gerät, nicht im Browser. Höre deine Navidrome- oder Subsonic-kompatible Musikbibliothek unter Windows, Linux und Android.
 
 ## Inhalt
 
