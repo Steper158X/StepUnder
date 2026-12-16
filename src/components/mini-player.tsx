@@ -235,7 +235,7 @@ export default function MiniPlayer() {
           </div>
         )}
       </Show>
-      <header data-tauri-drag-region class="flex h-8 shrink-0 items-center border-b border-border px-2 text-xs text-muted-foreground">
+      <header data-tauri-drag-region class="flex h-8 shrink-0 items-center px-2 text-xs text-muted-foreground">
         <span data-tauri-drag-region class="min-w-0 flex-1 select-none truncate pl-1 font-medium">
           {t("miniPlayer.title")}
         </span>
